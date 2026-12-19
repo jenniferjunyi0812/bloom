@@ -111,6 +111,34 @@ h2{font-size:18px;font-weight:800;margin:26px 0 4px}
 .tabs .add svg{width:28px;height:28px}
 .date{font-size:15px;font-weight:600;color:var(--sub)}
 .chart{display:flex;align-items:flex-end;gap:8px;height:210px;padding:26px 2px 0;margin-bottom:4px;overflow-x:auto;scroll-snap-type:x proximity}
+.ysw{display:flex;align-items:center;gap:2px;background:var(--card);border-radius:999px;padding:3px}
+.ysw button{width:38px;height:38px;min-height:0;border:0;border-radius:50%;background:none;color:var(--ink);font-size:22px;font-weight:800;line-height:1;padding:0}
+.ysw button:disabled{opacity:.25}
+.ysw b{font-size:17px;font-weight:800;min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+.ychart{position:relative;height:250px;margin:4px 0 0;user-select:none;-webkit-user-select:none}
+.yplot{position:absolute;left:38px;right:2px;top:26px;bottom:24px}
+.ygl{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+.ygl span{position:absolute;right:calc(100% + 6px);top:-8px;font-size:11px;font-weight:700;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ygoal{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);z-index:5;pointer-events:none}
+.ygoal b{position:absolute;right:0;top:-11px;transform:translateY(-50%);background:var(--ink);color:var(--bg);font-size:11px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.ybars{position:absolute;inset:0;display:flex;gap:4px}
+.yb{position:relative;flex:1 1 0;min-width:0;height:100%;border:0;background:none;padding:0;min-height:0}
+.yb i{position:absolute;left:12%;right:12%;bottom:0;display:block;border-radius:6px 6px 2px 2px;background:var(--ink);min-height:3px;transform-origin:bottom;animation:grow .7s both cubic-bezier(.2,.8,.2,1)}
+.yb.cur i{background:var(--acc)}
+.yb.zero i{background:var(--track)}
+.yb.fut i{display:none}
+.yb span{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--sub);white-space:nowrap}
+.yb.cur span{color:var(--ink);font-weight:800}
+.yb em{position:absolute;left:50%;transform:translateX(-50%);margin-bottom:5px;font-style:normal;font-size:10.5px;font-weight:800;color:#fff;border-radius:999px;padding:2px 6px;white-space:nowrap;z-index:6}
+.yb em.l{left:0;transform:none}.yb em.r{left:auto;right:0;transform:none}
+
+.ykey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;font-weight:700;color:var(--sub);margin:8px 0 18px 38px}
+.ykey span{display:inline-flex;align-items:center;gap:5px}
+.ykey i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.hl{margin:0 0 4px}
+.hl .tile strong{font-size:21px}
+.hl .tile small{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-top:2px}
+.hl .tile div{text-transform:uppercase;letter-spacing:.04em;font-size:11.5px}
 .col{flex:1 0 34px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;border:0;background:none;padding:0;gap:6px;scroll-snap-align:end}
 .col em{font-style:normal;font-size:11px;font-weight:700;color:var(--sub);white-space:nowrap}
 .col i{display:block;width:100%;max-width:40px;border-radius:10px 10px 4px 4px;background:var(--ink);min-height:4px;transform-origin:bottom;animation:grow .7s both cubic-bezier(.2,.8,.2,1)}
@@ -409,13 +437,16 @@ button.cd:active{transform:scale(.92)}
   <section id="months" class="hide">
     <div class="top">
       <h1 data-i18n="allMonths">All months</h1>
+      <div class="ysw"><button id="yPrev" type="button" aria-label="Previous year">‹</button><b id="yLbl"></b><button id="yNext" type="button" aria-label="Next year">›</button></div>
     </div>
     <div class="tiles">
       <div class="tile"><div id="mYearL">This year</div><strong id="mYear">$0</strong></div>
       <div class="tile"><div data-i18n="avg">Monthly average</div><strong id="mAvg">$0</strong></div>
     </div>
-    <div class="chart" id="mChart" role="img" aria-label="Bar chart of spending by month"></div>
-    <h2 data-i18n="totals">Monthly totals</h2>
+    <div class="ychart" id="mChart" aria-label="Bar chart of spending by month"></div>
+    <div class="ykey" id="mKey"></div>
+    <div class="tiles hl" id="mHL"></div>
+    <h2 data-i18n="monthsH">Months</h2>
     <div id="mList"></div>
     <div class="foot"><span data-i18n="tapMonth">Tap a month to see its purchases.</span></div>
   </section>
@@ -533,7 +564,7 @@ const T = {
     date: 'Date', pickDate: 'Pick date',
     becomes: (mn, m) => `${mn} total becomes <strong>${m}</strong>`,
     typePrice: 'Type the price first.', saved: 'Saved', added: m => 'Added ' + m, deleted: 'Deleted', undo: 'Undo',
-    avg: 'Monthly average', totals: 'Monthly totals', yearSoFar: y => y + ' so far', soFar: ' (so far)',
+    avg: 'Monthly average', totals: 'Monthly totals', yearTotal: y => y + ' total', monthsH: 'Months', highest: 'Highest', lowest: 'Lowest', hiTag: 'High', loTag: 'Low', goalTag: 'Goal', keyUnder: 'Under goal', keyClose: 'Close', keyOver: 'Over goal', noYear: 'No spending this year.', yearSoFar: y => y + ' so far', soFar: ' (so far)',
     tapMonth: 'Tap a month to see its purchases.', currency: 'Currency',
     monthlyGoal: m => 'Monthly goal: ' + m, noGoal: 'No monthly goal yet.',
     soundOn: 'On', soundOff: 'Off', soundsL: 'Click sounds', settings: 'Settings', berryH: 'Berry', tourL: "Berry's tour of the app", replay: 'Replay', introL: "Berry's welcome", dataH: 'Your data', csvL: 'All purchases as a spreadsheet (CSV)', impL: 'Bring in purchases from a spreadsheet (CSV)', imp: 'Import', impDone: n => 'Imported ' + n + (n === 1 ? ' purchase' : ' purchases'), impNone: 'No new purchases found in that file.',
@@ -594,7 +625,7 @@ const T = {
     date: '日期', pickDate: '选日期',
     becomes: (mn, m) => `${mn}总额将变成 <strong>${m}</strong>`,
     typePrice: '请先输入价格。', saved: '已保存', added: m => '已添加 ' + m, deleted: '已删除', undo: '撤销',
-    avg: '月平均', totals: '每月总计', yearSoFar: y => y + ' 年至今', soFar: '（至今）',
+    avg: '月平均', totals: '每月总计', yearTotal: y => y + ' 年总计', monthsH: '月份', highest: '最高', lowest: '最低', hiTag: '最高', loTag: '最低', goalTag: '目标', keyUnder: '低于目标', keyClose: '接近目标', keyOver: '超出目标', noYear: '这一年没有消费。', yearSoFar: y => y + ' 年至今', soFar: '（至今）',
     tapMonth: '点一个月份，查看那个月的消费。', currency: '货币',
     monthlyGoal: m => '每月目标：' + m, noGoal: '还没有设定每月目标。',
     soundOn: '开', soundOff: '关', soundsL: '点击音效', settings: '设置', berryH: '贝里', tourL: '贝里的应用导览', replay: '再看一遍', introL: '贝里的欢迎', dataH: '你的数据', csvL: '所有消费导出为表格（CSV）', impL: '从表格（CSV）导入消费', imp: '导入', impDone: n => '已导入 ' + n + ' 笔消费', impNone: '这个文件里没有新的消费。',
@@ -832,35 +863,67 @@ function renderDay() {
 }
 function openDay(d) { S.day = d; go('day'); }
 
-function renderMonths() {
-  const yr = thisMonth().slice(0, 4);
-  const set = new Set(Object.values(S.p).map(p => p.date.slice(0, 7)));
-  set.add(thisMonth());
-  const ms = [...set].sort().reverse();
-  const tots = ms.map(m => [m, total(inMonth(m))]);
-  const max = Math.max(1, ...tots.map(x => x[1]));
-  const yearTot = tots.filter(x => x[0].startsWith(yr)).reduce((s, x) => s + x[1], 0);
-  const used = tots.filter(x => x[1] > 0);
-  $('mYearL').textContent = L('yearSoFar', yr);
-  $('mYear').textContent = moneyRound(yearTot);
-  $('mAvg').textContent = used.length ? moneyRound(used.reduce((s, x) => s + x[1], 0) / used.length) : moneyRound(0);
-  // chart: every month from the first one with purchases (last 12 at most) up to now
-  const first = ms[ms.length - 1], cols = [];
-  for (let m = thisMonth(); cols.length < 12; m = shift(m, -1)) { cols.unshift(m); if (m <= first) break; }
-  while (cols.length < 6) cols.unshift(shift(cols[0], -1));
-  const cmax = Math.max(1, ...cols.map(m => total(inMonth(m))));
-  const short = n => n >= 1000 ? (Math.round(n / 100) / 10) + 'k' : String(Math.round(n));
-  $('mChart').innerHTML = cols.map((m, i) => {
-    const t = total(inMonth(m)), [y, mo] = m.split('-').map(Number);
-    const lab = new Date(y, mo - 1, 1).toLocaleDateString(LOC(), { month: 'short' });
-    return `<button class="col ${m === thisMonth() ? 'cur' : ''} ${t ? '' : 'zero'}" data-m="${esc(m)}" aria-label="${esc(monthName(m, true))}: ${esc(money(t))}"><em>${t ? esc(sym() + short(t)) : ''}</em><i style="height:${Math.max(2, Math.round(t / cmax * 100))}%;animation-delay:${i * 40}ms;${S.goal && t ? 'background:' + LV[lvl(t / S.goal)][0] : ''}"></i><span>${esc(lab)}</span></button>`;
-  }).join('');
-  $('mChart').scrollLeft = 1e5;
-  $('mList').innerHTML = tots.map(([m, t]) => {
-    const cur = m === thisMonth();
-    return `<button class="mon ${cur ? 'cur' : ''}" data-m="${esc(m)}"><div class="r"><span>${esc(monthName(m, !m.startsWith(yr)))}${cur ? L('soFar') : ''}</span><b>${esc(money(t))}</b></div><div class="bar"><i style="width:${Math.round(t / max * 100)}%;${S.goal && t ? 'background:' + LV[lvl(t / S.goal)][0] : ''}"></i></div></button>`;
-  }).join('');
+function yearBounds() {
+  const cy = +thisMonth().slice(0, 4);
+  const ys = Object.values(S.p).map(p => +p.date.slice(0, 4)).filter(y => y > 1900);
+  return [Math.min(cy, ...ys), cy];
 }
+function niceMax(v) {
+  const raw = Math.max(1, v) / 4, k = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(x => x * k).find(x => x >= raw);
+  return [step * Math.ceil(Math.max(1, v) * 1.02 / step), step];
+}
+function renderMonths() {
+  const [minY, maxY] = yearBounds();
+  if (!S.year || S.year > maxY || S.year < minY) S.year = maxY;
+  const yr = String(S.year), cur = S.year === maxY, now = thisMonth();
+  $('yLbl').textContent = yr;
+  $('yPrev').disabled = S.year <= minY;
+  $('yNext').disabled = S.year >= maxY;
+  const months = Array.from({ length: 12 }, (_, i) => yr + '-' + String(i + 1).padStart(2, '0'));
+  const tots = months.map(m => [m, m > now ? null : total(inMonth(m))]);
+  const used = tots.filter(x => x[1] > 0);
+  const yearTot = used.reduce((s, x) => s + x[1], 0);
+  $('mYearL').textContent = cur ? L('yearSoFar', yr) : L('yearTotal', yr);
+  $('mYear').textContent = moneyRound(yearTot);
+  $('mAvg').textContent = moneyRound(used.length ? yearTot / used.length : 0);
+  // y-axis
+  const big = Math.max(0, ...used.map(x => x[1]));
+  const [top, step] = niceMax(Math.max(big, S.goal || 0));
+  const pct = v => Math.min(100, v / top * 100);
+  const short = n => n >= 1000 ? sym() + (Math.round(n / 100) / 10) + 'k' : sym() + Math.round(n);
+  let html = '<div class="yplot">';
+  for (let v = 0; v <= top + 1e-6; v += step) html += `<div class="ygl" style="bottom:${pct(v)}%"><span>${esc(short(v))}</span></div>`;
+  if (S.goal) html += `<div class="ygoal" style="bottom:${pct(S.goal)}%"><b>${esc(L('goalTag') + ' ' + moneyRound(S.goal))}</b></div>`;
+  let hi = null, lo = null;
+  const done = used.filter(x => x[0] !== now); // this month isn't finished, so it can't be the highest or lowest yet
+  if (done.length >= 2) { hi = done.reduce((a, x) => x[1] > a[1] ? x : a); lo = done.reduce((a, x) => x[1] < a[1] ? x : a); }
+  html += '<div class="ybars">' + tots.map(([m, t], i) => {
+    const lab = new Date(S.year, i, 1).toLocaleDateString(LOC(), { month: 'short' });
+    const fut = t === null, h = fut ? 0 : Math.max(t ? 1.5 : 0, pct(t));
+    const col = S.goal && t ? 'background:' + LV[lvl(t / S.goal)][0] : '';
+    const side = i < 2 ? 'l' : i > 9 ? 'r' : '';
+    let tag = '';
+    if (hi && m === hi[0]) tag = `<em class="${side}" style="bottom:${h}%;background:${LV.red[0]}">${esc(L('hiTag') + ' ' + short(t))}</em>`;
+    else if (lo && m === lo[0]) tag = `<em class="${side}" style="bottom:${h}%;background:${LV.green[0]}">${esc(L('loTag') + ' ' + short(t))}</em>`;
+    const cls = [m === now ? 'cur' : '', fut ? 'fut' : t ? '' : 'zero', tag ? 'tag' : ''].join(' ');
+    return `<button class="yb ${cls}" data-m="${esc(m)}" ${fut ? 'disabled' : ''} aria-label="${esc(monthName(m, true))}: ${esc(fut ? '' : money(t))}"><i style="height:${h}%;animation-delay:${i * 35}ms;${col}"></i>${tag}<span>${esc(lab)}</span></button>`;
+  }).join('') + '</div></div>';
+  $('mChart').innerHTML = html;
+  $('mKey').innerHTML = S.goal ? [['green', 'keyUnder'], ['orange', 'keyClose'], ['red', 'keyOver']].map(([k, t]) => `<span><i style="background:${LV[k][0]}"></i>${esc(L(t))}</span>`).join('') : '';
+  $('mKey').style.display = S.goal ? '' : 'none';
+  const card = (lab, x) => `<div class="tile"><div>${esc(L(lab))}</div><strong>${esc(moneyRound(x[1]))}</strong><small>${esc(monthName(x[0], false))}</small></div>`;
+  $('mHL').innerHTML = hi ? card('highest', hi) + card('lowest', lo) : '';
+  $('mHL').style.display = hi ? '' : 'none';
+  const list = tots.filter(([m, t]) => t > 0 || m === now).reverse();
+  const lmax = Math.max(1, big);
+  $('mList').innerHTML = list.length ? list.map(([m, t]) => {
+    const c = m === now;
+    return `<button class="mon ${c ? 'cur' : ''}" data-m="${esc(m)}"><div class="r"><span>${esc(monthName(m, false))}${c ? L('soFar') : ''}</span><b>${esc(money(t))}</b></div><div class="bar"><i style="width:${Math.round(t / lmax * 100)}%;${S.goal && t ? 'background:' + LV[lvl(t / S.goal)][0] : ''}"></i></div></button>`;
+  }).join('') : `<p class="foot">${esc(L('noYear'))}</p>`;
+}
+$('yPrev').onclick = () => { S.year--; renderMonths(); };
+$('yNext').onclick = () => { S.year++; renderMonths(); };
 
 /* ---------- subscriptions ---------- */
 const AVC = ['#178f45', '#5b4bdb', '#d97757', '#2f5bb7', '#c2255c', '#0c8599', '#e67700'];
