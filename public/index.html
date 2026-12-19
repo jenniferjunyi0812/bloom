@@ -217,6 +217,7 @@ body.dev .app{margin-top:38px}
 .whiteout{position:fixed;inset:0;background:#fff;z-index:25;opacity:0;pointer-events:none;transition:opacity 1.3s ease}
 .whiteout.on{opacity:1;pointer-events:auto}
 .splash.wait{cursor:pointer}
+.splash.here .flyin:not(.flyout){animation:none}
 .splash.wait .flyin{animation:none;opacity:0}
 .splash.wait .bubble,.splash.arriving .bubble{display:none}
 .tapme{display:none;margin:10px 0 0;font-size:18px;color:#4d4426;animation:up .5s .3s both}
@@ -683,7 +684,7 @@ const T = {
     tour2: () => `<b>All months</b> graphs each month of the year against your budget.|It also shows your highest and lowest months.|Use the <b>‹ ›</b> arrows to see other years, and tap a bar to open that month.`,
     tourS: () => `<b>Settings</b> is where you add <b>subscriptions</b>. Bloom logs them for you on each payment day.|You can also change your currency, language, budget and sounds, or download your purchases as a spreadsheet.`,
     tourV: () => `One more thing: I'll pop by at the start of every month to see how you did.|You can change your budget then, or anytime in <b>Settings</b>.`,
-    tour3: () => `Bought something? Tap the yellow <b>+</b> and type the price.|That's it! The name is optional.`,
+    tour3: () => `Bought something? Tap the yellow <b>+</b> and type the price. That's it! The name is optional.`,
     tour4: n => `That's everything${n ? ', ' + n : ''}! Let's make your finances <b>bloom</b>!`
   },
   zh: {
@@ -759,7 +760,7 @@ const T = {
     tour2: () => `<b>所有月份</b>用图表显示一年里每个月和预算的对比。|还会标出你花得最多和最少的月份。|用 <b>‹ ›</b> 查看其他年份，点一根柱子就能打开那个月。`,
     tourS: () => `在<b>设置</b>里可以添加<b>订阅</b>，Bloom 会在每个付款日自动帮你记上。|你也可以修改货币、语言、预算和音效，或者下载消费表格。`,
     tourV: () => `还有一件事：每个月初我都会来看看你上个月做得怎么样。|到时候你可以修改预算，也可以随时在<b>设置</b>里修改。`,
-    tour3: () => `买了东西？点黄色的 <b>+</b>，输入价格。|就这么简单！名称可以不填。`,
+    tour3: () => `买了东西？点黄色的 <b>+</b>，输入价格。就这么简单！名称可以不填。`,
     tour4: n => `就是这些啦${n ? '，' + n : ''}！让你的财务<b>开花</b>吧！`
   }
 };
@@ -1356,10 +1357,15 @@ $('mFresh').onclick = () => {
   Object.keys(S.p).forEach(remove);
   S.name = ''; S.named = false; S.toured = false; S.seen = ''; S.goal = 0; S.lang = 'en'; S.subs = {}; saveLocal(); pushCur(); applyLang();
   S.month = thisMonth(); go('today');
-  viaWhite(() => splash(true));
+  viaWhite(() => splash(true, true));
 };
 
 // Opening the intro or the monthly visit from inside the app: fade to white, then fade the scene in
+function arriveHere(sp) {
+  sp.classList.remove('wait'); sp.classList.add('arriving', 'here');
+  buzz(1.4);
+  setTimeout(rise, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1500);
+}
 function viaWhite(show) {
   const w = $('whiteout');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return show();
@@ -1386,12 +1392,14 @@ function rise() {
   void sky.offsetWidth;
   sky.style.transition = 'transform 1.6s cubic-bezier(.45,0,.2,1)'; sky.style.transform = '';
 }
-function splash(force) {
+function splash(force, here) {
   if (S.named && !force) { if (!S.toured) setTimeout(startTour, 700); return; }  // intro only on the very first visit
   const sp = $('splash');
   langAsked = false;
   if (force) { sp.dataset.replay = 1; sp.classList.remove('out'); $('st1').classList.remove('hide'); $('stLang').classList.add('hide'); $('st2').classList.add('hide'); $('st3').classList.add('hide'); $('stGoal').classList.add('hide'); $('stVisit').classList.add('hide'); document.querySelector('.flyin').classList.remove('flyout'); $('spName').value = S.name; }
-  sp.classList.remove('hide'); sp.classList.add('wait');
+  sp.classList.remove('hide', 'here');
+  if (here) return arriveHere(sp);
+  sp.classList.add('wait');
   sp.addEventListener('click', function go() {
     sp.removeEventListener('click', go);
     sp.classList.remove('wait'); sp.classList.add('arriving');
@@ -1467,15 +1475,15 @@ function visitEdit() {
 }
 $('vKeep').addEventListener('click', () => S.goal ? endVisit() : visitEdit());
 $('vChange').addEventListener('click', () => S.goal ? visitEdit() : endVisit());
-function maybeVisit() {
+function maybeVisit(here) {
   const sp = $('splash');
   if (!S.named || visitShown || !sp.classList.contains('hide')) return;
   if (!S.seen) { S.seen = thisMonth(); saveLocal(); pushCur(); return; }   // first month with this feature: nothing to recap yet
   if (S.seen >= thisMonth()) return;
   S.seen = thisMonth(); saveLocal(); pushCur();
-  visit();
+  visit(here);
 }
-function visit() {
+function visit(here) {
   visitShown = true;
   const sp = $('splash'), last = shift(thisMonth(), -1), now = thisMonth();
   const t = total(inMonth(last)), lm = monthName(last, false), nm = monthName(now, false);
@@ -1503,7 +1511,9 @@ function visit() {
   $('stVisit').classList.remove('hide');
   sp.dataset.replay = 1; sp.classList.remove('out');
   document.querySelector('.flyin').classList.remove('flyout');
-  sp.classList.remove('hide'); sp.classList.add('wait');
+  sp.classList.remove('hide', 'here');
+  if (here === true) return arriveHere(sp);
+  sp.classList.add('wait');
   sp.addEventListener('click', function go() {
     sp.removeEventListener('click', go);
     sp.classList.remove('wait'); sp.classList.add('arriving');
@@ -1528,7 +1538,7 @@ $('stVisit').addEventListener('submit', e => {
   if (!g) { $('vErr').textContent = L('goalErr').replace(/,? ?or tap Skip\.?|，或者点“先跳过”/, '.'); $('vGoal').focus(); return; }
   S.goal = g; saveLocal(); pushCur(); endVisit();
 });
-$('mVisit').onclick = () => { visitShown = false; viaWhite(visit); };
+$('mVisit').onclick = () => { visitShown = false; viaWhite(() => visit(true)); };
 /* ---------- dev mode ---------- */
 function devUI() {
   document.body.classList.toggle('dev', !!DEV);
@@ -1543,7 +1553,7 @@ function saveDev() { try { localStorage.setItem(DEVK, JSON.stringify(DEV)); } ca
 function devMove(days) {
   DEV.off = (DEV.off || 0) + days; saveDev();
   runSubs(); devUI(); render();
-  if (S.seen && S.seen < thisMonth()) { visitShown = false; viaWhite(maybeVisit); }   // a new month: Berry comes to visit, like he would for real
+  if (S.seen && S.seen < thisMonth()) { visitShown = false; viaWhite(() => maybeVisit(true)); }   // a new month: Berry comes to visit, like he would for real
 }
 $('mDev').onclick = () => {
   saveLocal();
@@ -1564,7 +1574,7 @@ $('devExit').onclick = () => {
   for (const k in S.pendDel) pushDel(k);
   runSubs(); devUI(); render(); toast(L('devOffT'));
 };
-$('devIntro').onclick = () => { S.toured = false; saveLocal(); viaWhite(() => { S.month = thisMonth(); go('today'); splash(true); }); };   // replays on the test copy only
+$('devIntro').onclick = () => { S.toured = false; saveLocal(); viaWhite(() => { S.month = thisMonth(); go('today'); splash(true, true); }); };   // replays on the test copy only
 $('devDay').onclick = () => devMove(1);
 $('devMonth').onclick = () => { const n = NOW(); devMove(Math.round((new Date(n.getFullYear(), n.getMonth() + 1, 1) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5)); };
 $('devReset').onclick = () => { DEV.off = 0; saveDev(); runSubs(); devUI(); render(); };
