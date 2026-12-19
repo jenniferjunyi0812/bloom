@@ -156,10 +156,8 @@ h2{font-size:18px;font-weight:800;margin:26px 0 4px}
 .tabs.touring .add.spot::after{inset:-7px;border-radius:24px;border-color:#fff}
 @keyframes ring{50%{transform:scale(1.08);opacity:.6}}
 .tour{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:8;display:flex;align-items:flex-end;gap:6px;max-width:520px;margin:0 auto;padding:0 14px}
-.tour:not(.hide),.tourdim:not(.hide){animation:fadein .9s both ease}
-@keyframes fadein{from{opacity:0}}
 .tour .mini{width:92px;height:80px;flex:none;animation:bob 2.4s ease-in-out infinite;overflow:visible}
-@keyframes bob{50%{transform:translateY(-8px) rotate(3deg)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(3deg)}}
 .tbub{flex:1;background:#fff;color:#101418;border-radius:20px;padding:14px 16px 10px;box-shadow:0 10px 30px #10141833;position:relative;margin-bottom:24px}
 .tbub::before{content:"";position:absolute;left:-10px;bottom:18px;border:10px solid transparent;border-left:0;border-right-color:#fff}
 .tbub p{margin:0 0 6px;font-size:16px;line-height:1.4;font-weight:600}
@@ -565,7 +563,7 @@ body.dev .app{margin-top:38px}
 </nav>
 <div class="tourdim hide" id="tourDim"></div>
 <div class="tour hide" id="tour" role="dialog" aria-live="polite" aria-label="Berry's tour">
-  <svg class="mini" viewBox="66 50 172 146" aria-hidden="true"><use href="#berryArt"/></svg>
+  <svg class="mini" id="tourBee" viewBox="66 50 172 146" aria-hidden="true"></svg>
   <div class="tbub">
     <p id="tourText"></p>
     <div class="tbtns"><button id="tourSkip" class="tskip" data-snd="back" data-i18n="skipTour">Skip tour</button><span id="tourDots" class="dots"></span><button id="tourNext" class="tnext">Next</button></div>
@@ -1372,13 +1370,14 @@ function viaWhite(show) {
   w.classList.add('on');
   setTimeout(() => { show(); requestAnimationFrame(() => w.classList.remove('on')); }, 1300);
 }
-function closeSplash() {
+function closeSplash(after) {
   const sp = $('splash'); if (!sp || sp.classList.contains('out')) return;
   sp.classList.add('out');
   const w = $('whiteout'), slow = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   w.classList.add('on');                       // fade the intro out to white
   setTimeout(() => {
     sp.classList.add('hide'); render();
+    if (after) after();                          // e.g. the walkthrough, set up under the white so it's already there
     w.classList.remove('on');                  // then fade the home screen in
   }, slow ? 1500 : 0);
 }
@@ -1609,8 +1608,7 @@ function finishIntro() {
   $('stGoal').classList.add('hide'); $('st3').classList.remove('hide');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   setTimeout(() => { document.querySelector('.flyin').classList.add('flyout'); buzz(1.6); }, reduce ? 0 : 1400);
-  setTimeout(closeSplash, reduce ? 1400 : 2700);
-  setTimeout(startTour, reduce ? 1500 : 5800);
+  setTimeout(() => closeSplash(startTour), reduce ? 1400 : 2700);
 }
 $('stGoal').addEventListener('submit', e => {
   e.preventDefault();
@@ -1628,6 +1626,10 @@ $('stLang').addEventListener('click', e => {
 });
 $('mLang').onclick = () => { S.lang = S.lang === 'zh' ? 'en' : 'zh'; saveLocal(); pushCur(); applyLang(); };
 
+// The tour's little Berry is a real copy (not a <use>), so his wings flap on every phone
+{ const a = $('berryArt').cloneNode(true); a.removeAttribute('id');
+  a.querySelector('clipPath').id = 'berryBodyMini'; a.querySelectorAll('[clip-path]').forEach(e => e.setAttribute('clip-path', 'url(#berryBodyMini)'));
+  $('tourBee').appendChild(a); }
 function parseCsv(t) {
   const rows = []; let row = [], f = '', q = false;
   t = t.replace(/^\ufeff/, '');
