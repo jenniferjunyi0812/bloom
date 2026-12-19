@@ -132,6 +132,21 @@ h2{font-size:18px;font-weight:800;margin:26px 0 4px}
 .ring .amt{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
 .ring .pct{font-size:14px;font-weight:700;color:#3a3320;margin-top:2px}
 .hero.ringed small{display:block;text-align:center}
+#home .ring{width:min(180px,48vw);margin:4px auto 10px}
+.cal{background:var(--card);border-radius:20px;padding:14px 14px 12px;margin-top:12px}
+.calTop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;font-size:16px}
+.calTop span{font-size:13px;font-weight:700;color:#1f9d55}
+.calWk,.calGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.calWk{font-size:11px;font-weight:700;color:var(--sub);text-align:center;margin-bottom:6px}
+.cd{height:38px;border:0;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;padding:0;min-width:0;background:#eef0f3;color:#8a939d;font-variant-numeric:tabular-nums}
+.cd.g{background:#1f9d55;color:#fff}.cd.o{background:#f08c00;color:#3a2300}.cd.r{background:#e03131;color:#fff}.cd.n{background:#c9eed8;color:#1f6b3f}.cd.s{background:#ffd84a;color:#3a3320}
+.cd.t{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+button.cd:active{transform:scale(.92)}
+.calKey{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;font-weight:600;color:var(--sub);margin-top:12px}
+.calKey i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.dnav{display:flex;justify-content:space-between;margin-top:10px}
+.dnav .lnk{color:var(--sub)}
+.dnav .lnk:disabled{visibility:hidden}
 .hbar{height:10px;border-radius:6px;background:#10141826;overflow:hidden;margin:2px 0 12px}
 .hbar i{display:block;height:100%;border-radius:6px;transition:width .6s cubic-bezier(.2,.8,.2,1),background .3s}
 .pill{display:inline-block;padding:1px 9px;border-radius:999px;color:#fff;font-size:13px;font-weight:800;vertical-align:1px}
@@ -295,6 +310,12 @@ h2{font-size:18px;font-weight:800;margin:26px 0 4px}
       </div>
       <div class="row"><span id="hCount">0 purchases</span><span id="hCmp"></span></div>
     </div>
+    <div class="cal" id="hCal">
+      <div class="calTop"><b data-i18n="yourDays">Your days</b><span id="hStreak"></span></div>
+      <div class="calWk" id="hWk"></div>
+      <div class="calGrid" id="hGrid"></div>
+      <div class="calKey" id="hKey"></div>
+    </div>
     <div class="goal" id="hGoal">
       <div id="gView"><p id="gText"></p><button class="gbtn" id="gChange">Change goal</button></div>
       <form id="gEdit" class="hide" novalidate>
@@ -303,8 +324,20 @@ h2{font-size:18px;font-weight:800;margin:26px 0 4px}
         <div class="gfoot"><button class="gbtn" type="button" id="gCancel" data-snd="back" data-i18n="cancel">Cancel</button><button class="gbtn" type="button" id="gRemove" data-snd="back" data-i18n="removeGoal">Remove goal</button></div>
       </form>
     </div>
-    <h2 id="hListTitle">Recent purchases</h2>
-    <div id="hList"></div>
+  </section>
+
+  <!-- One day's purchases -->
+  <section id="day" class="hide">
+    <div class="top"><div class="back"><button id="dBack" aria-label="Back to the month"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="dTitle"></h1></div></div>
+    <div class="hero">
+      <small id="dLabel"></small>
+      <div class="big" id="dTotal">$0.00</div>
+      <div class="hbar hide" id="dBar"><i></i></div>
+      <div class="row"><span id="dBudget"></span><span id="dPill"></span></div>
+    </div>
+    <h2 data-i18n="purchases">Purchases</h2>
+    <div id="dList"></div>
+    <div class="dnav"><button class="lnk" id="dPrev"></button><button class="lnk" id="dNext"></button></div>
   </section>
 
   <!-- Add or edit a purchase -->
@@ -399,7 +432,7 @@ const CURS = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'CNY', 'HKD', 'TWD', 'SGD', 'JP
 const KEY = 'purchaseTracker.v1';
 
 // p: purchases by id; pend/pendDel: changes not yet in the account copy
-const S = { lang: 'en', goal: 0, sound: true, toured: false, back: 'today', p: {}, cur: 'CAD', curSet: false, name: '', named: false, pend: {}, pendDel: {}, view: 'today', month: thisMonth(), edit: null };
+const S = { day: '', lang: 'en', goal: 0, sound: true, toured: false, back: 'today', p: {}, cur: 'CAD', curSet: false, name: '', named: false, pend: {}, pendDel: {}, view: 'today', month: thisMonth(), edit: null };
 let col = null, setRef = null, live = false;
 
 function loadLocal() {
@@ -470,7 +503,9 @@ const T = {
     goalRemoved: 'Goal removed', goalSet: m => 'Goal set to ' + m,
     skipTour: 'Skip tour', next: 'Next', letsGo: "Let's go!",
     tour0: () => `This is your <b>Today</b> tab. It shows what you've spent today and your <b>daily budget</b>, which changes as you spend so you stay on track.`,
-    tour1: () => `<b>This month</b> adds up everything you buy. The circle turns <b>orange</b> when you're getting close to your goal and <b>red</b> if you go over. Tap <b>Change goal</b> anytime.`,
+    tour1: () => `<b>This month</b> shows your total in the circle, and a calendar where each day turns <b>green</b> if you stayed on budget, <b>orange</b> if you went over, or <b>red</b> if you went way over. Tap a day to see what you bought.`,
+    yourDays: 'Your days', streak: n => '🔥 ' + n + '-day streak', kUnder: 'Under budget', kOver: 'Over budget', kWay: '50%+ over', kNone: 'No spending', kSpent: 'Spent',
+    spentOn: d => 'Spent on ' + d, overBy: m => m + ' over', underB: 'On budget', noneDay: 'Nothing spent this day.',
     tour2: () => `<b>All months</b> has a graph, so you can see which months you spent more. Tap a bar to open that month.`,
     tourS: () => `<b>Settings</b> is where you change your currency, language, goal and sounds, download your purchases as a spreadsheet, or start over.`,
     tour3: () => `Bought something? Tap the yellow <b>+</b>, type the price, and you're done. The name is optional!`,
@@ -528,7 +563,9 @@ const T = {
     goalRemoved: '目标已删除', goalSet: m => '目标已设为 ' + m,
     skipTour: '跳过导览', next: '下一步', letsGo: '出发吧！',
     tour0: () => `这是<b>今天</b>页面。这里显示你今天花了多少，还有你的<b>每日预算</b>。它会随着你的消费变化，帮你不超支。`,
-    tour1: () => `<b>本月</b>会把你买的所有东西加起来。快到目标时圆环会变成<b>橙色</b>，超出时变成<b>红色</b>。随时可以点<b>修改目标</b>。`,
+    tour1: () => `<b>本月</b>的圆环显示你的总花费，下面的日历里，没超预算的日子是<b>绿色</b>，超出预算是<b>橙色</b>，超出很多是<b>红色</b>。点一天就能看到那天买了什么。`,
+    yourDays: '每一天', streak: n => '🔥 连续 ' + n + ' 天', kUnder: '没超预算', kOver: '超出预算', kWay: '超出 50% 以上', kNone: '没有消费', kSpent: '有消费',
+    spentOn: d => d + ' 花了', overBy: m => '超出 ' + m, underB: '没超预算', noneDay: '这一天没有消费。',
     tour2: () => `<b>所有月份</b>有一个图表，让你看出哪个月花得比较多。点一根柱子就能打开那个月。`,
     tourS: () => `在<b>设置</b>里可以修改货币、语言、目标和音效，下载消费表格，或者重新开始。`,
     tour3: () => `买了东西？点黄色的 <b>+</b>，输入价格就完成了。名称可以不填！`,
@@ -686,18 +723,55 @@ function renderHome() {
     $('gText').innerHTML = !S.goal ? L('goalNone') : rem > 0 ? L('goalPerDay', esc(money(rem / dl)), dl) : L('goalOver', esc(money(-rem)));
     $('gChange').textContent = L(S.goal ? 'changeGoal' : 'setGoal');
   }
-  $('hListTitle').textContent = L(cur ? 'recent' : 'purchases');
-  if (!list.length) {
-    $('hList').innerHTML = `<div class="empty"><p>${L(cur ? 'emptyMonth' : 'emptyOld')}</p></div>`;
-    return;
-  }
-  const days = {};
-  list.forEach(p => (days[p.date] = days[p.date] || []).push(p));
-  $('hList').innerHTML = Object.keys(days).sort().reverse().map(d =>
-    `<div class="day"><span>${esc(dayName(d))}</span>${days[d].length > 1 ? `<span>${esc(money(total(days[d])))}</span>` : ''}</div>` +
-    days[d].map(itemRow).join('')
-  ).join('');
+  renderCal(m);
 }
+
+/* calendar: one square per day, coloured by how that day went */
+const dim = m => { const [y, mo] = m.split('-').map(Number); return new Date(y, mo, 0).getDate(); };
+const dayT = d => total(Object.values(S.p).filter(p => p.date === d));
+const dayTarget = m => S.goal ? S.goal / dim(m) : 0;
+function dayLvl(d, tgt) {
+  const t = dayT(d);
+  if (d > today()) return '';
+  if (!t) return 'n';
+  if (!tgt) return 's';
+  return t > tgt * 1.5 ? 'r' : t > tgt ? 'o' : 'g';
+}
+function renderCal(m) {
+  const [y, mo] = m.split('-').map(Number), n = dim(m), first = new Date(y, mo - 1, 1).getDay(), tgt = dayTarget(m), td = today();
+  $('hWk').innerHTML = [...Array(7)].map((_, i) => `<span>${esc(new Date(2023, 0, 1 + i).toLocaleDateString(LOC(), { weekday: 'narrow' }))}</span>`).join('');
+  let h = '<span></span>'.repeat(first);
+  for (let d = 1; d <= n; d++) {
+    const ds = m + '-' + pad(d), lv = dayLvl(ds, tgt), fut = ds > td;
+    h += fut ? `<span class="cd">${d}</span>` : `<button class="cd ${lv}${ds === td ? ' t' : ''}" data-d="${ds}" aria-label="${esc(dayName(ds))}: ${esc(money(dayT(ds)))}">${d}</button>`;
+  }
+  $('hGrid').innerHTML = h;
+  const k = (c, t) => `<span><i style="background:${c}"></i>${esc(L(t))}</span>`;
+  $('hKey').innerHTML = tgt ? k('#1f9d55', 'kUnder') + k('#f08c00', 'kOver') + k('#e03131', 'kWay') + k('#c9eed8', 'kNone')
+                            : k('#ffd84a', 'kSpent') + k('#c9eed8', 'kNone');
+  let st = 0;
+  if (tgt && m === thisMonth()) for (let d = new Date().getDate() - 1; d >= 1 && dayT(m + '-' + pad(d)) <= tgt; d--) st++;
+  $('hStreak').textContent = st >= 2 ? L('streak', st) : '';
+}
+
+function renderDay() {
+  const d = S.day, m = d.slice(0, 7), tgt = dayTarget(m), list = Object.values(S.p).filter(p => p.date === d).sort((a, b) => (b.ts || 0) - (a.ts || 0)), t = total(list);
+  const [y, mo, dd] = d.split('-').map(Number), dt = new Date(y, mo - 1, dd);
+  $('dTitle').textContent = dt.toLocaleDateString(LOC(), { month: 'short', day: 'numeric' });
+  $('dLabel').textContent = L('spentOn', dt.toLocaleDateString(LOC(), { weekday: 'long', month: 'short', day: 'numeric' }));
+  $('dTotal').textContent = money(t);
+  setBar('dBar', tgt ? t / tgt : null);
+  if (tgt) { const r = t / tgt; $('dBar').querySelector('i').style.background = r > 1.5 ? '#e03131' : r > 1 ? '#f08c00' : '#1f9d55'; }
+  $('dBudget').textContent = tgt ? L('dailyBudget', money(tgt)) : L('nP', list.length);
+  $('dPill').innerHTML = !tgt ? '' : t > tgt ? `<span class="pill" style="background:${t > tgt * 1.5 ? '#e03131' : '#f08c00'}">${esc(L('overBy', money(t - tgt)))}</span>` : `<span class="pill" style="background:#1f9d55">${esc(L('underB'))}</span>`;
+  $('dList').innerHTML = list.length ? list.map(itemRow).join('') : `<div class="empty"><p>${esc(L('noneDay'))}</p></div>`;
+  const nb = (k, dir) => { const x = new Date(y, mo - 1, dd + dir); return ymd(x); };
+  const pv = nb('p', -1), nx = nb('n', 1);
+  $('dPrev').textContent = '‹ ' + new Date(pv + 'T12:00').toLocaleDateString(LOC(), { month: 'short', day: 'numeric' });
+  $('dNext').textContent = new Date(nx + 'T12:00').toLocaleDateString(LOC(), { month: 'short', day: 'numeric' }) + ' ›';
+  $('dNext').disabled = nx > today();
+}
+function openDay(d) { S.day = d; go('day'); }
 
 function renderMonths() {
   const yr = thisMonth().slice(0, 4);
@@ -752,12 +826,12 @@ function renderAdd() {
 }
 
 function render() {
-  for (const v of ['today', 'home', 'add', 'months', 'settings']) $(v).classList.toggle('hide', S.view !== v);
+  for (const v of ['today', 'home', 'day', 'add', 'months', 'settings']) $(v).classList.toggle('hide', S.view !== v);
   $('dock').classList.toggle('hide', S.view === 'add');
-  document.querySelectorAll('.tabs [data-v]').forEach(b => b.dataset.v === S.view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  if (S.view === 'today') renderToday(); else if (S.view === 'home') renderHome(); else if (S.view === 'months') renderMonths(); else if (S.view === 'settings') renderSettings(); else renderAdd();
+  document.querySelectorAll('.tabs [data-v]').forEach(b => b.dataset.v === (S.view === 'day' ? 'home' : S.view) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  if (S.view === 'today') renderToday(); else if (S.view === 'home') renderHome(); else if (S.view === 'months') renderMonths(); else if (S.view === 'settings') renderSettings(); else if (S.view === 'day') renderDay(); else renderAdd();
 }
-const ORDER = { today: 0, home: 1, months: 2, settings: 3, add: 4 };
+const ORDER = { today: 0, home: 1, day: 1.5, months: 2, settings: 3, add: 4 };
 function go(v) {
   const from = S.view; if (from !== v) ringFrom = ''; S.view = v; render(); scrollTo(0, 0); snap();
   if (from === v) return;
@@ -774,7 +848,7 @@ function openAdd(p) {
   $('aSym').textContent = sym();
   $('aAmt').value = p ? String(p.amt) : '';
   $('aName').value = p ? (p.name || '') : '';
-  $('aDate').value = p ? p.date : (S.view !== 'home' || S.month === thisMonth() ? today() : S.month + '-01');
+  $('aDate').value = p ? p.date : S.view === 'day' ? S.day : (S.view !== 'home' || S.month === thisMonth() ? today() : S.month + '-01');
   if (S.view !== 'add') S.back = S.view;
   $('aErr').textContent = '';
   go('add');
@@ -797,7 +871,12 @@ document.querySelectorAll('.tabs [data-v]').forEach(b => b.onclick = () => { if 
 $('aCancel').onclick = () => go(S.back);
 $('tList').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b && S.p[b.dataset.id]) openAdd(S.p[b.dataset.id]); });
 $('mChart').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { S.month = b.dataset.m; go('home'); } });
-$('hList').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b && S.p[b.dataset.id]) openAdd(S.p[b.dataset.id]); });
+$('hGrid').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) openDay(b.dataset.d); });
+$('dList').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b && S.p[b.dataset.id]) openAdd(S.p[b.dataset.id]); });
+$('dBack').onclick = () => { S.month = S.day.slice(0, 7); go('home'); };
+const stepDay = n => { const [y, m, d] = S.day.split('-').map(Number); S.day = ymd(new Date(y, m - 1, d + n)); render(); snap(); };
+$('dPrev').onclick = () => stepDay(-1);
+$('dNext').onclick = () => stepDay(1);
 $('mList').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { S.month = b.dataset.m; go('home'); } });
 $('mCur').onchange = e => { S.cur = e.target.value; S.curSet = true; saveLocal(); render(); pushCur(); };
 let dl = null;
@@ -823,6 +902,7 @@ $('aForm').addEventListener('submit', e => {
   put(p);
   S.edit = null;
   if (S.back === 'today' && p.date !== today()) S.back = 'home';
+  if (S.back === 'day') S.day = p.date;
   if (S.back !== 'months') S.month = p.date.slice(0, 7);
   go(S.back === 'months' || S.back === 'settings' ? 'home' : S.back);
   popTotal();
@@ -837,7 +917,7 @@ $('tUndo').onclick = () => { if (undo) undo(); undo = null; $('toast').classList
 /* ---------- keep place when the app updates ---------- */
 const hot = window.claude?.hot;
 function snap() {
-  hot?.snapshot?.(() => ({ back: S.back, view: S.view, month: S.month, edit: S.edit, amt: $('aAmt').value, name: $('aName').value, date: $('aDate').value }));
+  hot?.snapshot?.(() => ({ day: S.day, back: S.back, view: S.view, month: S.month, edit: S.edit, amt: $('aAmt').value, name: $('aName').value, date: $('aDate').value }));
 }
 /* ---------- click sounds (made in the browser, no files) ---------- */
 let actx;
@@ -1060,9 +1140,10 @@ function start(d) {
   if (d.view === 'add') {
     openAdd(d.edit && S.p[d.edit] ? S.p[d.edit] : null);
     $('aAmt').value = d.amt || ''; $('aName').value = d.name || ''; if (d.date) $('aDate').value = d.date;
-    if (['today', 'home', 'months', 'settings'].includes(d.back)) S.back = d.back;
+    if (['today', 'home', 'day', 'months', 'settings'].includes(d.back)) S.back = d.back;
     renderAdd();
-  } else { S.view = ['home', 'months', 'settings'].includes(d.view) ? d.view : 'today'; render(); }
+  } else { if (d.day) S.day = d.day;
+    S.view = (d.view === 'day' && S.day) || ['home', 'months', 'settings'].includes(d.view) ? d.view : 'today'; render(); }
   splash();
   connect();
 }
