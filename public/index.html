@@ -542,6 +542,7 @@ body.dev .app{margin-top:38px}
       <h2 data-i18n="devH">Dev tools</h2>
       <div class="sgroup">
         <div class="srow"><span id="devDateT"></span><button class="lnk" id="devDay" data-i18n="devDay">+1 day</button><button class="lnk" id="devMonth" data-i18n="devMonth">Next month</button></div>
+        <div class="srow"><span data-i18n="devIntroL">Berry's intro and walkthrough</span><button class="lnk" id="devIntro" data-i18n="devReplay">Replay</button></div>
         <div class="srow"><span data-i18n="devVisitL">Berry's monthly visit</span><button class="lnk" id="mVisit" data-i18n="devPreview">Preview</button></div>
         <div class="srow"><span data-i18n="devReal">Back to the real date</span><button class="lnk" id="devReset" data-i18n="devResetB">Reset</button></div>
       </div>
@@ -626,7 +627,7 @@ const T = {
     visitAskNew: m => `Would you like to set a budget for ${m}?`,
     visitKeep: g => 'Keep ' + g, visitBye: m => `Let's make ${m} bloom!`,
     devL: 'Dev mode: test things on a copy. Your real data stays safe.', devOnB: 'Turn on', devExit: 'Exit', devBar: 'Dev mode', devH: 'Dev tools',
-    devDate: d => 'Pretend date: ' + d, devDay: '+1 day', devMonth: 'Next month', devVisitL: "Berry's monthly visit", devPreview: 'Preview',
+    devDate: d => 'Pretend date: ' + d, devDay: '+1 day', devMonth: 'Next month', devVisitL: "Berry's monthly visit", devIntroL: "Berry's intro and walkthrough", devReplay: 'Replay', devPreview: 'Preview',
     devReal: 'Back to the real date', devResetB: 'Reset', devNote: '"Start fresh" in dev mode only clears the test copy, so you can replay the intro too.',
     devOnT: 'Dev mode on. Your real data is set aside.', devOffT: 'Back to your real data',
     askGoal: "What's your spending budget for this month? I'll help you stay under it.",
@@ -673,12 +674,13 @@ const T = {
     goalRemoved: 'Budget removed', goalSet: m => 'Budget set to ' + m,
     skipTour: 'Skip tour', next: 'Next', letsGo: "Let's go!",
     tour0: () => `This is your <b>Today</b> tab. It shows what you've spent today and your <b>daily budget</b>, which changes as you spend so you stay on track.`,
-    tour1: () => `<b>This month</b> shows your total in the circle, and a calendar where each day turns <b>green</b> if you stayed on budget, <b>orange</b> if you went over, or <b>red</b> if you went way over. Tap a day to see what you bought.`,
+    tour1: () => `<b>This month</b> shows your total in the circle, and a calendar where each day turns <b>green</b> if you stayed on budget, <b>orange</b> if you went over, or <b>red</b> if you went way over. Tap a day to see what you bought. Stay on budget 2 days in a row and you'll start a 🔥 <b>streak</b>.`,
     subsH: 'Subscriptions', generalH: 'General', subNote: 'Bloom adds each one to your spending on its payment day.', perMonth: m => m + ' a month', addSub: 'Add subscription', newSub: 'New subscription', editSub: 'Edit subscription', subEg: 'e.g. Spotify, Gym, Phone plan', repeats: 'Repeats', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly', nextPay: 'Next payment', saveSub: 'Save subscription', delSub: 'Delete subscription', nextOn: d => 'next ' + d, subTag: 'Subscription', subNameErr: 'Give it a name first.', subHow: 'On each payment day, Bloom adds it to your spending for you.', subPrev: (n, m) => `On each payment day, Bloom adds <strong>${n}, ${m}</strong> to your spending for you.`, subAdded: m => 'Saved, and added ' + m + ' for today',
     yourDays: 'Your days', streak: n => '🔥 ' + n + '-day streak', streakNoGoal: 'Set a budget to start a streak', kUnder: 'Under budget', kOver: 'Over budget', kWay: '50%+ over', kNone: 'No spending', kSpent: 'Spent',
     spentOn: d => 'Spent on ' + d, overBy: m => m + ' over', underB: 'On budget', noneDay: 'Nothing spent this day.',
-    tour2: () => `<b>All months</b> has a graph, so you can see which months you spent more. Tap a bar to open that month.`,
-    tourS: () => `<b>Settings</b> is where you change your currency, language, budget and sounds, download your purchases as a spreadsheet, or start over.`,
+    tour2: () => `<b>All months</b> graphs every month of the year against your budget, with your highest and lowest months. Use the <b>‹ ›</b> arrows to look at other years, and tap a bar to open that month.`,
+    tourS: () => `<b>Settings</b> is where you add <b>subscriptions</b>, which Bloom logs for you on each payment day. You can also change your currency, language, budget and sounds, or download your purchases as a spreadsheet.`,
+    tourV: () => `One more thing: I'll pop by at the start of every month to see how you did, and you can change your budget then.`,
     tour3: () => `Bought something? Tap the yellow <b>+</b>, type the price, and you're done. The name is optional!`,
     tour4: n => `That's everything${n ? ', ' + n : ''}! Let's make your finances <b>bloom</b>!`
   },
@@ -701,7 +703,7 @@ const T = {
     visitAskNew: m => `要不要给${m}设定一个预算？`,
     visitKeep: g => '保持 ' + g, visitBye: m => `一起让${m}绽放吧！`,
     devL: '开发者模式：在副本上随便测试，真实数据不会变。', devOnB: '开启', devExit: '退出', devBar: '开发者模式', devH: '开发者工具',
-    devDate: d => '模拟日期：' + d, devDay: '+1 天', devMonth: '下个月', devVisitL: '贝里的每月来访', devPreview: '预览',
+    devDate: d => '模拟日期：' + d, devDay: '+1 天', devMonth: '下个月', devVisitL: '贝里的每月来访', devIntroL: '贝里的开场和导览', devReplay: '重播', devPreview: '预览',
     devReal: '回到真实日期', devResetB: '重置', devNote: '在开发者模式里，“重新开始”只会清空测试副本，所以也可以重播开场。',
     devOnT: '已开启开发者模式，真实数据已经存好。', devOffT: '已回到真实数据',
     askGoal: '这个月你最多想花多少钱？我会帮你控制在预算以内。',
@@ -748,12 +750,13 @@ const T = {
     goalRemoved: '预算已删除', goalSet: m => '预算已设为 ' + m,
     skipTour: '跳过导览', next: '下一步', letsGo: '出发吧！',
     tour0: () => `这是<b>今天</b>页面。这里显示你今天花了多少，还有你的<b>每日预算</b>。它会随着你的消费变化，帮你不超支。`,
-    tour1: () => `<b>本月</b>的圆环显示你的总花费，下面的日历里，没超预算的日子是<b>绿色</b>，超出预算是<b>橙色</b>，超出很多是<b>红色</b>。点一天就能看到那天买了什么。`,
+    tour1: () => `<b>本月</b>的圆环显示你的总花费，下面的日历里，没超预算的日子是<b>绿色</b>，超出预算是<b>橙色</b>，超出很多是<b>红色</b>。点一天就能看到那天买了什么。连续 2 天没超预算，就会开始 🔥 <b>连续记录</b>。`,
     subsH: '订阅', generalH: '通用', subNote: '每到付款日，Bloom 会自动把它记进你的消费。', perMonth: m => '每月 ' + m, addSub: '添加订阅', newSub: '新订阅', editSub: '编辑订阅', subEg: '例如：Spotify、健身房、话费', repeats: '重复', weekly: '每周', monthly: '每月', yearly: '每年', nextPay: '下次付款', saveSub: '保存订阅', delSub: '删除订阅', nextOn: d => '下次 ' + d, subTag: '订阅', subNameErr: '先给它起个名字吧。', subHow: '每到付款日，Bloom 会自动把它记进你的消费。', subPrev: (n, m) => `每到付款日，Bloom 会自动记下 <strong>${n}，${m}</strong>。`, subAdded: m => '已保存，今天已记下 ' + m,
     yourDays: '每一天', streak: n => '🔥 连续 ' + n + ' 天', streakNoGoal: '设定预算就能开始连续记录', kUnder: '没超预算', kOver: '超出预算', kWay: '超出 50% 以上', kNone: '没有消费', kSpent: '有消费',
     spentOn: d => d + ' 花了', overBy: m => '超出 ' + m, underB: '没超预算', noneDay: '这一天没有消费。',
-    tour2: () => `<b>所有月份</b>有一个图表，让你看出哪个月花得比较多。点一根柱子就能打开那个月。`,
-    tourS: () => `在<b>设置</b>里可以修改货币、语言、预算和音效，下载消费表格，或者重新开始。`,
+    tour2: () => `<b>所有月份</b>用图表显示一年里每个月和预算的对比，还有花得最多和最少的月份。用 <b>‹ ›</b> 查看其他年份，点一根柱子就能打开那个月。`,
+    tourS: () => `在<b>设置</b>里可以添加<b>订阅</b>，Bloom 会在每个付款日自动帮你记上。你也可以修改货币、语言、预算和音效，或者下载消费表格。`,
+    tourV: () => `还有一件事：每个月初我都会来看看你上个月做得怎么样，到时候你也可以修改预算。`,
     tour3: () => `买了东西？点黄色的 <b>+</b>，输入价格就完成了。名称可以不填！`,
     tour4: n => `就是这些啦${n ? '，' + n : ''}！让你的财务<b>开花</b>吧！`
   }
@@ -1297,7 +1300,7 @@ $('mSound').onclick = () => { S.sound = !S.sound; saveLocal(); pushCur(); soundL
 soundLabel();
 
 /* ---------- Berry's tour ---------- */
-const TOUR = [['today', 'today', 'tour0'], ['home', 'home', 'tour1'], ['months', 'months', 'tour2'], ['settings', 'settings', 'tourS'], ['today', 'addBtn', 'tour3'], ['today', '', 'tour4']].map(([view, spot, k]) => ({ view, spot, text: () => L(k, esc(S.name)) }));
+const TOUR = [['today', 'today', 'tour0'], ['home', 'home', 'tour1'], ['months', 'months', 'tour2'], ['settings', 'settings', 'tourS'], ['today', 'addBtn', 'tour3'], ['today', '', 'tourV'], ['today', '', 'tour4']].map(([view, spot, k]) => ({ view, spot, text: () => L(k, esc(S.name)) }));
 let tourStep = -1;
 function startTour() {
   tourStep = 0; buzz(0.7); $('tour').classList.remove('hide'); $('tourDim').classList.remove('hide'); $('dock').classList.add('touring');
@@ -1552,6 +1555,7 @@ $('devExit').onclick = () => {
   for (const k in S.pendDel) pushDel(k);
   runSubs(); devUI(); render(); toast(L('devOffT'));
 };
+$('devIntro').onclick = () => { S.toured = false; saveLocal(); S.month = thisMonth(); go('today'); splash(true); };   // replays on the test copy only
 $('devDay').onclick = () => devMove(1);
 $('devMonth').onclick = () => { const n = NOW(); devMove(Math.round((new Date(n.getFullYear(), n.getMonth() + 1, 1) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5)); };
 $('devReset').onclick = () => { DEV.off = 0; saveDev(); runSubs(); devUI(); render(); };
