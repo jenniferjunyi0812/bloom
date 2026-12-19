@@ -1398,7 +1398,13 @@ function splash(force, here) {
   langAsked = false;
   if (force) { sp.dataset.replay = 1; sp.classList.remove('out'); $('st1').classList.remove('hide'); $('stLang').classList.add('hide'); $('st2').classList.add('hide'); $('st3').classList.add('hide'); $('stGoal').classList.add('hide'); $('stVisit').classList.add('hide'); document.querySelector('.flyin').classList.remove('flyout'); $('spName').value = S.name; }
   sp.classList.remove('hide', 'here');
-  if (here) return arriveHere(sp);
+  if (here) {                                      // replay: no tap needed, he flies in from the left as the scene fades in
+    const f = document.querySelector('.flyin'); f.style.animation = 'none'; void f.getBoundingClientRect(); f.style.animation = '';
+    sp.classList.remove('wait'); sp.classList.add('arriving');
+    buzz(4.2);
+    setTimeout(rise, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 4300);
+    return;
+  }
   sp.classList.add('wait');
   sp.addEventListener('click', function go() {
     sp.removeEventListener('click', go);
