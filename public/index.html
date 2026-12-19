@@ -294,7 +294,7 @@ body.dev .app{margin-top:38px}
 <div class="splash hide" id="splash" role="dialog" aria-modal="true" aria-label="Welcome to Bloom">
   <div class="sky"><svg viewBox="0 30 300 220" aria-hidden="true">
   <g class="flyin"><g class="bee">
-    <g id="berryArt" transform="translate(150 140)">
+    <g id="berryArt" transform="translate(150 140) scale(-1 1)">
       <clipPath id="berryBody"><ellipse rx="64" ry="48"/></clipPath>
       <ellipse class="wing" cx="-26" cy="-44" rx="22" ry="30" fill="#b9dcff" transform="rotate(-25 -26 -44)"/>
       <ellipse class="wing" cx="28" cy="-44" rx="22" ry="30" fill="#d6ebff" transform="rotate(25 28 -44)"/>
@@ -673,15 +673,15 @@ const T = {
     syncFail: "Saved on this phone. Can't reach your account right now.", syncOk: 'Saved to your Claude account.',
     goalRemoved: 'Budget removed', goalSet: m => 'Budget set to ' + m,
     skipTour: 'Skip tour', next: 'Next', letsGo: "Let's go!",
-    tour0: () => `This is your <b>Today</b> tab. It shows what you've spent today and your <b>daily budget</b>, which changes as you spend so you stay on track.`,
-    tour1: () => `<b>This month</b> shows your total in the circle, and a calendar where each day turns <b>green</b> if you stayed on budget, <b>orange</b> if you went over, or <b>red</b> if you went way over. Tap a day to see what you bought. Stay on budget 2 days in a row and you'll start a 🔥 <b>streak</b>.`,
+    tour0: () => `This is your <b>Today</b> tab. It shows what you've spent today.|You also get a <b>daily budget</b>. It changes as you spend, so you stay on track.`,
+    tour1: () => `<b>This month</b> shows your total in the circle.|Below it is a calendar. Each day turns <b>green</b> if you stayed on budget, <b>orange</b> if you went over, or <b>red</b> if you went way over.|Tap a day to see what you bought.|Stay on budget 2 days in a row to start a 🔥 <b>streak</b>!`,
     subsH: 'Subscriptions', generalH: 'General', subNote: 'Bloom adds each one to your spending on its payment day.', perMonth: m => m + ' a month', addSub: 'Add subscription', newSub: 'New subscription', editSub: 'Edit subscription', subEg: 'e.g. Spotify, Gym, Phone plan', repeats: 'Repeats', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly', nextPay: 'Next payment', saveSub: 'Save subscription', delSub: 'Delete subscription', nextOn: d => 'next ' + d, subTag: 'Subscription', subNameErr: 'Give it a name first.', subHow: 'On each payment day, Bloom adds it to your spending for you.', subPrev: (n, m) => `On each payment day, Bloom adds <strong>${n}, ${m}</strong> to your spending for you.`, subAdded: m => 'Saved, and added ' + m + ' for today',
     yourDays: 'Your days', streak: n => '🔥 ' + n + '-day streak', streakNoGoal: 'Set a budget to start a streak', kUnder: 'Under budget', kOver: 'Over budget', kWay: '50%+ over', kNone: 'No spending', kSpent: 'Spent',
     spentOn: d => 'Spent on ' + d, overBy: m => m + ' over', underB: 'On budget', noneDay: 'Nothing spent this day.',
-    tour2: () => `<b>All months</b> graphs every month of the year against your budget, with your highest and lowest months. Use the <b>‹ ›</b> arrows to look at other years, and tap a bar to open that month.`,
-    tourS: () => `<b>Settings</b> is where you add <b>subscriptions</b>, which Bloom logs for you on each payment day. You can also change your currency, language, budget and sounds, or download your purchases as a spreadsheet.`,
-    tourV: () => `One more thing: I'll pop by at the start of every month to see how you did, and you can change your budget then.`,
-    tour3: () => `Bought something? Tap the yellow <b>+</b>, type the price, and you're done. The name is optional!`,
+    tour2: () => `<b>All months</b> graphs each month of the year against your budget.|It also shows your highest and lowest months.|Use the <b>‹ ›</b> arrows to see other years, and tap a bar to open that month.`,
+    tourS: () => `<b>Settings</b> is where you add <b>subscriptions</b>. Bloom logs them for you on each payment day.|You can also change your currency, language, budget and sounds, or download your purchases as a spreadsheet.`,
+    tourV: () => `One more thing: I'll pop by at the start of every month to see how you did.|You can change your budget then, or anytime in <b>Settings</b>.`,
+    tour3: () => `Bought something? Tap the yellow <b>+</b> and type the price.|That's it! The name is optional.`,
     tour4: n => `That's everything${n ? ', ' + n : ''}! Let's make your finances <b>bloom</b>!`
   },
   zh: {
@@ -749,15 +749,15 @@ const T = {
     syncFail: '已保存在这部手机上，暂时连不上你的账户。', syncOk: '已保存到你的 Claude 账户。',
     goalRemoved: '预算已删除', goalSet: m => '预算已设为 ' + m,
     skipTour: '跳过导览', next: '下一步', letsGo: '出发吧！',
-    tour0: () => `这是<b>今天</b>页面。这里显示你今天花了多少，还有你的<b>每日预算</b>。它会随着你的消费变化，帮你不超支。`,
-    tour1: () => `<b>本月</b>的圆环显示你的总花费，下面的日历里，没超预算的日子是<b>绿色</b>，超出预算是<b>橙色</b>，超出很多是<b>红色</b>。点一天就能看到那天买了什么。连续 2 天没超预算，就会开始 🔥 <b>连续记录</b>。`,
+    tour0: () => `这是<b>今天</b>页面，显示你今天花了多少。|这里还有你的<b>每日预算</b>，它会随着你的消费变化，帮你不超支。`,
+    tour1: () => `<b>本月</b>的圆环显示你这个月的总花费。|下面是日历：没超预算的日子是<b>绿色</b>，超出预算是<b>橙色</b>，超出很多是<b>红色</b>。|点一天就能看到那天买了什么。|连续 2 天没超预算，就会开始 🔥 <b>连续记录</b>！`,
     subsH: '订阅', generalH: '通用', subNote: '每到付款日，Bloom 会自动把它记进你的消费。', perMonth: m => '每月 ' + m, addSub: '添加订阅', newSub: '新订阅', editSub: '编辑订阅', subEg: '例如：Spotify、健身房、话费', repeats: '重复', weekly: '每周', monthly: '每月', yearly: '每年', nextPay: '下次付款', saveSub: '保存订阅', delSub: '删除订阅', nextOn: d => '下次 ' + d, subTag: '订阅', subNameErr: '先给它起个名字吧。', subHow: '每到付款日，Bloom 会自动把它记进你的消费。', subPrev: (n, m) => `每到付款日，Bloom 会自动记下 <strong>${n}，${m}</strong>。`, subAdded: m => '已保存，今天已记下 ' + m,
     yourDays: '每一天', streak: n => '🔥 连续 ' + n + ' 天', streakNoGoal: '设定预算就能开始连续记录', kUnder: '没超预算', kOver: '超出预算', kWay: '超出 50% 以上', kNone: '没有消费', kSpent: '有消费',
     spentOn: d => d + ' 花了', overBy: m => '超出 ' + m, underB: '没超预算', noneDay: '这一天没有消费。',
-    tour2: () => `<b>所有月份</b>用图表显示一年里每个月和预算的对比，还有花得最多和最少的月份。用 <b>‹ ›</b> 查看其他年份，点一根柱子就能打开那个月。`,
-    tourS: () => `在<b>设置</b>里可以添加<b>订阅</b>，Bloom 会在每个付款日自动帮你记上。你也可以修改货币、语言、预算和音效，或者下载消费表格。`,
-    tourV: () => `还有一件事：每个月初我都会来看看你上个月做得怎么样，到时候你也可以修改预算。`,
-    tour3: () => `买了东西？点黄色的 <b>+</b>，输入价格就完成了。名称可以不填！`,
+    tour2: () => `<b>所有月份</b>用图表显示一年里每个月和预算的对比。|还会标出你花得最多和最少的月份。|用 <b>‹ ›</b> 查看其他年份，点一根柱子就能打开那个月。`,
+    tourS: () => `在<b>设置</b>里可以添加<b>订阅</b>，Bloom 会在每个付款日自动帮你记上。|你也可以修改货币、语言、预算和音效，或者下载消费表格。`,
+    tourV: () => `还有一件事：每个月初我都会来看看你上个月做得怎么样。|到时候你可以修改预算，也可以随时在<b>设置</b>里修改。`,
+    tour3: () => `买了东西？点黄色的 <b>+</b>，输入价格。|就这么简单！名称可以不填。`,
     tour4: n => `就是这些啦${n ? '，' + n : ''}！让你的财务<b>开花</b>吧！`
   }
 };
@@ -1300,7 +1300,7 @@ $('mSound').onclick = () => { S.sound = !S.sound; saveLocal(); pushCur(); soundL
 soundLabel();
 
 /* ---------- Berry's tour ---------- */
-const TOUR = [['today', 'today', 'tour0'], ['home', 'home', 'tour1'], ['months', 'months', 'tour2'], ['settings', 'settings', 'tourS'], ['today', 'addBtn', 'tour3'], ['today', '', 'tourV'], ['today', '', 'tour4']].map(([view, spot, k]) => ({ view, spot, text: () => L(k, esc(S.name)) }));
+const TOUR = [['today', 'today', 'tour0'], ['home', 'home', 'tour1'], ['months', 'months', 'tour2'], ['settings', 'settings', 'tourS'], ['today', 'addBtn', 'tour3'], ['today', '', 'tourV'], ['today', '', 'tour4']].flatMap(([view, spot, k], g) => L(k, esc(S.name)).split('|').map((_, i) => ({ view, spot, g, text: () => L(k, esc(S.name)).split('|')[i] })));   // long steps come in short bubbles
 let tourStep = -1;
 function startTour() {
   tourStep = 0; buzz(0.7); $('tour').classList.remove('hide'); $('tourDim').classList.remove('hide'); $('dock').classList.add('touring');
@@ -1312,7 +1312,8 @@ function showStep() {
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('spot', !!st.spot && (b.dataset.v === st.spot || b.id === st.spot)));
   $('tourText').innerHTML = st.text();
   $('tourText').style.animation = 'none'; void $('tourText').offsetWidth; $('tourText').style.animation = '';
-  $('tourDots').innerHTML = TOUR.map((_, i) => `<i class="${i === tourStep ? 'on' : ''}"></i>`).join('');
+  const groups = [...new Set(TOUR.map(t => t.g))];
+  $('tourDots').innerHTML = groups.map(g => `<i class="${g === st.g ? 'on' : ''}"></i>`).join('');
   const last = tourStep === TOUR.length - 1;
   $('tourNext').textContent = L(last ? 'letsGo' : 'next');
   $('tourNext').dataset.snd = last ? 'save' : 'tap';
