@@ -216,6 +216,8 @@ body.dev .app{margin-top:38px}
 .whiteout.on{opacity:1;pointer-events:auto}
 .whiteout.slow{transition-duration:1.8s}
 .splash.wait{cursor:pointer}
+/* once he has risen, Berry stays put near the top; longer bubbles grow downward instead of moving him */
+.splash:not(.wait):not(.arriving){justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + max(24px, 7vh))}
 .splash.here .flyin:not(.flyout){animation:none}
 .splash.wait .flyin{animation:none;opacity:0}
 .splash.wait .bubble,.splash.arriving .bubble{display:none}
@@ -683,7 +685,7 @@ const T = {
     tour2: () => `<b>All months</b> graphs each month of the year against your budget.|It also shows your highest and lowest months.|Use the <b>‹ ›</b> arrows to see other years, and tap a bar to open that month.`,
     tourS: () => `<b>Settings</b> is where you add <b>subscriptions</b>. Bloom logs them for you on each payment day.|You can also change your currency, language, budget and sounds, or download your purchases as a spreadsheet.`,
     tourV: () => `One more thing: I'll pop by at the start of every month to see how you did.|You can change your budget then, or anytime in <b>Settings</b>.`,
-    tour3: () => `Bought something? Tap the yellow <b>+</b> and type the price. That's it! The name is optional.`,
+    tour3: () => `Bought something? Tap the yellow <b>+</b> and type the price. The name is optional!`,
     tour4: n => `That's everything${n ? ', ' + n : ''}! Let's make your finances <b>bloom</b>!`
   },
   zh: {
@@ -759,7 +761,7 @@ const T = {
     tour2: () => `<b>所有月份</b>用图表显示一年里每个月和预算的对比。|还会标出你花得最多和最少的月份。|用 <b>‹ ›</b> 查看其他年份，点一根柱子就能打开那个月。`,
     tourS: () => `在<b>设置</b>里可以添加<b>订阅</b>，Bloom 会在每个付款日自动帮你记上。|你也可以修改货币、语言、预算和音效，或者下载消费表格。`,
     tourV: () => `还有一件事：每个月初我都会来看看你上个月做得怎么样。|到时候你可以修改预算，也可以随时在<b>设置</b>里修改。`,
-    tour3: () => `买了东西？点黄色的 <b>+</b>，输入价格。就这么简单！名称可以不填。`,
+    tour3: () => `买了东西？点黄色的 <b>+</b>，输入价格。名称可以不填！`,
     tour4: n => `就是这些啦${n ? '，' + n : ''}！让你的财务<b>开花</b>吧！`
   }
 };
