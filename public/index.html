@@ -371,6 +371,7 @@ body.dev .app{margin-top:38px}
       <p id="vAsk"></p>
       <div id="vBtns"><button class="btn" type="button" id="vKeep">Keep it</button><button class="skip" type="button" id="vChange">Change it</button></div>
       <div id="vEdit" class="hide">
+        <h1 id="vEditQ"></h1>
         <div class="goalin"><span class="cur" id="vSym">$</span><input id="vGoal" type="text" inputmode="decimal" placeholder="1,500" autocomplete="off" aria-label="Monthly spending budget"></div>
         <div class="err" id="vErr" role="alert"></div>
         <button class="btn" type="submit" id="vSave">Save budget</button>
@@ -621,7 +622,7 @@ const T = {
     vLets: m => `Let's see how you did in ${m}, shall we?`, vHmm: 'Hmm', vRead: 'Let me check my notes…', tapNext: 'Tap to continue',
     wowwie: 'Wowwwie!', wowUnder: 'Good job staying under budget!', wowOver: 'Oopsie! We went a bit over budget.', wowWay: 'You went over by quite a lot!', wowNone: 'All done!',
     visitNoGoal: (m, s) => `You spent ${s} in ${m}.`,
-    visitAsk: (m, g) => `Would you like to keep your ${g} budget for ${m}?`, changeIt: 'Change it', saveBudget: 'Save budget', notNow: 'Not now',
+    visitAsk: (m, g) => `Would you like to keep your ${g} budget for ${m}?`, changeIt: 'Change it', saveBudget: 'Save budget', notNow: 'Not now', changeTo: 'What would you like to change it to?', budgetTo: 'What would you like your budget to be?',
     visitAskNew: m => `Would you like to set a budget for ${m}?`,
     visitKeep: g => 'Keep ' + g, visitBye: m => `Let's make ${m} bloom!`,
     devL: 'Dev mode: test things on a copy. Your real data stays safe.', devOnB: 'Turn on', devExit: 'Exit', devBar: 'Dev mode', devH: 'Dev tools',
@@ -696,7 +697,7 @@ const T = {
     vLets: m => `我们来看看你${m}做得怎么样，好吗？`, vHmm: '嗯', vRead: '让我翻翻我的小本子…', tapNext: '点一下继续',
     wowwie: '哇哦哦哦！', wowUnder: '没超预算，真棒！', wowOver: '哎呀！稍微超出预算了一点。', wowWay: '超出预算好多呀！', wowNone: '看完啦！',
     visitNoGoal: (m, s) => `${m}你一共花了 ${s}。`,
-    visitAsk: (m, g) => `${m}要继续用 ${g} 的预算吗？`, changeIt: '修改一下', saveBudget: '保存预算', notNow: '先不用',
+    visitAsk: (m, g) => `${m}要继续用 ${g} 的预算吗？`, changeIt: '修改一下', saveBudget: '保存预算', notNow: '先不用', changeTo: '你想改成多少？', budgetTo: '你想把预算定成多少？',
     visitAskNew: m => `要不要给${m}设定一个预算？`,
     visitKeep: g => '保持 ' + g, visitBye: m => `一起让${m}绽放吧！`,
     devL: '开发者模式：在副本上随便测试，真实数据不会变。', devOnB: '开启', devExit: '退出', devBar: '开发者模式', devH: '开发者工具',
@@ -1441,14 +1442,18 @@ $('splash').addEventListener('click', e => {
     });
   });
 });
-$('vKeep').addEventListener('click', () => {
-  if (S.goal) return endVisit();
-  $('vBtns').classList.add('hide'); $('vEdit').classList.remove('hide'); setTimeout(() => $('vGoal').focus(), 50);
-});
-$('vChange').addEventListener('click', () => {
-  if (!S.goal) return endVisit();
-  $('vBtns').classList.add('hide'); $('vEdit').classList.remove('hide'); setTimeout(() => $('vGoal').focus(), 50);
-});
+// "Change it": the bubble now only asks for the new amount; Berry glides to his new spot
+function visitEdit() {
+  const sky = $('splash').querySelector('.sky'), y1 = sky.getBoundingClientRect().top;
+  $('vEditQ').textContent = L(S.goal ? 'changeTo' : 'budgetTo');
+  for (const id of ['vWow', 'vRecap', 'vAsk', 'vBtns']) $(id).classList.add('hide');
+  $('vEdit').classList.remove('hide');
+  const dy = y1 - sky.getBoundingClientRect().top;
+  if (Math.abs(dy) > 2 && sky.animate) sky.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: 600, easing: 'cubic-bezier(.3,1.3,.5,1)' });
+  setTimeout(() => $('vGoal').focus(), 350);
+}
+$('vKeep').addEventListener('click', () => S.goal ? endVisit() : visitEdit());
+$('vChange').addEventListener('click', () => S.goal ? visitEdit() : endVisit());
 function maybeVisit() {
   const sp = $('splash');
   if (!S.named || visitShown || !sp.classList.contains('hide')) return;
@@ -1471,7 +1476,7 @@ function visit() {
   $('vSave').textContent = L('saveBudget');
   $('vKeep').textContent = S.goal ? L('visitKeep', moneyRound(S.goal)) : L('setGoal');
   $('vChange').textContent = L(S.goal ? 'changeIt' : 'notNow');
-  $('vBtns').classList.remove('hide'); $('vEdit').classList.add('hide');
+  for (const id of ['vWow', 'vRecap', 'vAsk', 'vBtns']) $(id).classList.remove('hide'); $('vEdit').classList.add('hide');
   visitAfter = nm;
   const face = !S.goal ? '' : t > S.goal * 1.5 ? 'wow2' : t > S.goal ? 'wow1 ohh' : 'wow1';
   vFace = face;
