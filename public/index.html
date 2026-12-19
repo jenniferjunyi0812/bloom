@@ -1549,7 +1549,7 @@ $('stVisit').addEventListener('submit', e => {
   if (!g) { $('vErr').textContent = L('goalErr').replace(/,? ?or tap Skip\.?|，或者点“先跳过”/, '.'); $('vGoal').focus(); return; }
   S.goal = g; saveLocal(); pushCur(); endVisit();
 });
-$('mVisit').onclick = () => { visitShown = false; viaWhite(() => visit(true)); };
+$('mVisit').onclick = () => { visitShown = false; viaWhite(() => visit()); };
 /* ---------- dev mode ---------- */
 function devUI() {
   document.body.classList.toggle('dev', !!DEV);
@@ -1564,7 +1564,7 @@ function saveDev() { try { localStorage.setItem(DEVK, JSON.stringify(DEV)); } ca
 function devMove(days) {
   DEV.off = (DEV.off || 0) + days; saveDev();
   runSubs(); devUI(); render();
-  if (S.seen && S.seen < thisMonth()) { visitShown = false; viaWhite(() => maybeVisit(true)); }   // a new month: Berry comes to visit, like he would for real
+  if (S.seen && S.seen < thisMonth()) { visitShown = false; viaWhite(() => maybeVisit()); }   // a new month: Berry comes to visit, like he would for real
 }
 $('mDev').onclick = () => {
   saveLocal();
