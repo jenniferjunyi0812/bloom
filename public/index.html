@@ -120,7 +120,7 @@ h2{font-size:18px;font-weight:800;margin:26px 0 4px}
 .ygl{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
 .ygl span{position:absolute;right:calc(100% + 6px);top:-8px;font-size:11px;font-weight:700;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
 .ygoal{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);z-index:5;pointer-events:none}
-.ygoal b{position:absolute;right:0;top:-11px;transform:translateY(-50%);background:var(--ink);color:var(--bg);font-size:11px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.ygoal b{position:absolute;right:0;bottom:7px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap}
 .ybars{position:absolute;inset:0;display:flex;gap:4px}
 .yb{position:relative;flex:1 1 0;min-width:0;height:100%;border:0;background:none;padding:0;min-height:0}
 .yb i{position:absolute;left:12%;right:12%;bottom:0;display:block;border-radius:6px 6px 2px 2px;background:var(--ink);min-height:3px;transform-origin:bottom;animation:grow .7s both cubic-bezier(.2,.8,.2,1)}
@@ -307,10 +307,10 @@ button.cd:active{transform:scale(.92)}
     </form>
     <form id="stGoal" class="hide" novalidate>
       <h1 id="spGoalHi">Nice to meet you!</h1>
-      <p data-i18n="askGoal">What's your spending goal for this month? I'll help you stay under it.</p>
-      <div class="goalin"><span class="cur">$</span><input id="spGoal" type="text" inputmode="decimal" placeholder="1,500" autocomplete="off" aria-label="Monthly spending goal"></div>
+      <p data-i18n="askGoal">What's your spending budget for this month? I'll help you stay under it.</p>
+      <div class="goalin"><span class="cur">$</span><input id="spGoal" type="text" inputmode="decimal" placeholder="1,500" autocomplete="off" aria-label="Monthly spending budget"></div>
       <div class="err" id="spGoalErr" role="alert"></div>
-      <button class="btn" type="submit" data-i18n="setMyGoal">Set my goal</button>
+      <button class="btn" type="submit" data-i18n="setMyGoal">Set my budget</button>
       <button class="skip" type="button" id="spGoalSkip" data-snd="back" data-i18n="skipNow">Skip for now</button>
     </form>
     <div id="st3" class="hide">
@@ -349,7 +349,7 @@ button.cd:active{transform:scale(.92)}
       <div class="hbar hide" id="hBar"><i></i></div>
       <div class="ring hide" id="hRing">
         <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle class="arc" id="hArc" cx="60" cy="60" r="52"/></svg>
-        <div class="mid"><div class="amt" id="hRingAmt">$0</div><div class="pct" id="hRingPct">0% of goal</div></div>
+        <div class="mid"><div class="amt" id="hRingAmt">$0</div><div class="pct" id="hRingPct">0% of budget</div></div>
       </div>
       <div class="row"><span id="hCount">0 purchases</span><span id="hCmp"></span></div>
     </div>
@@ -360,11 +360,11 @@ button.cd:active{transform:scale(.92)}
       <div class="calKey" id="hKey"></div>
     </div>
     <div class="goal" id="hGoal">
-      <div id="gView"><p id="gText"></p><button class="gbtn" id="gChange">Change goal</button></div>
+      <div id="gView"><p id="gText"></p><button class="gbtn" id="gChange">Change budget</button></div>
       <form id="gEdit" class="hide" novalidate>
-        <label for="gInput" data-i18n="goalLabel">Monthly spending goal</label>
+        <label for="gInput" data-i18n="goalLabel">Monthly spending budget</label>
         <div class="grow"><div class="goalin"><span class="cur" id="gSym">$</span><input id="gInput" type="text" inputmode="decimal" placeholder="1,500" autocomplete="off"></div><button class="gsave" type="submit" data-i18n="save">Save</button></div>
-        <div class="gfoot"><button class="gbtn" type="button" id="gCancel" data-snd="back" data-i18n="cancel">Cancel</button><button class="gbtn" type="button" id="gRemove" data-snd="back" data-i18n="removeGoal">Remove goal</button></div>
+        <div class="gfoot"><button class="gbtn" type="button" id="gCancel" data-snd="back" data-i18n="cancel">Cancel</button><button class="gbtn" type="button" id="gRemove" data-snd="back" data-i18n="removeGoal">Remove budget</button></div>
       </form>
     </div>
   </section>
@@ -461,7 +461,7 @@ button.cd:active{transform:scale(.92)}
     <div class="sgroup">
       <label class="srow"><span data-i18n="currency">Currency</span><select id="mCur"></select></label>
       <div class="srow"><span data-i18n="langNow">Language: English</span><button class="lnk" id="mLang" data-i18n="langSwitch">切换到中文</button></div>
-      <div class="srow"><span id="mGoalT">No monthly goal yet.</span><button class="lnk" id="mGoal">Change goal</button></div>
+      <div class="srow"><span id="mGoalT">No monthly budget yet.</span><button class="lnk" id="mGoal">Change budget</button></div>
       <div class="srow"><span data-i18n="soundsL">Click sounds</span><button class="lnk" id="mSound">On</button></div>
     </div>
     <h2 data-i18n="dataH">Your data</h2>
@@ -534,8 +534,8 @@ const T = {
     askName: "What's your name?", yourName: 'Your name', thatsMe: "That's me!",
     nameErr: 'Berry would love to know your name!',
     goalHi: n => 'Nice to meet you, ' + n + '!',
-    askGoal: "What's your spending goal for this month? I'll help you stay under it.",
-    setMyGoal: 'Set my goal', skipNow: 'Skip for now',
+    askGoal: "What's your spending budget for this month? I'll help you stay under it.",
+    setMyGoal: 'Set my budget', skipNow: 'Skip for now',
     goalErr: 'Type an amount, like 1500, or tap Skip.',
     bye: n => 'Okay ' + n + ", let's get into it!",
     today: 'Today', yesterday: 'Yesterday', thisMonth: 'This month', allMonths: 'All months',
@@ -549,13 +549,13 @@ const T = {
     noName: 'No name',
     spentThis: 'Spent this month', spentIn: m => 'Spent in ' + m,
     same: p => 'Same as ' + p, less: (a, p) => a + ' less than ' + p, more: (a, p) => a + ' more than ' + p,
-    leftSpend: m => m + ' left to spend', overGoal: m => m + ' over your goal',
-    onTrack: 'On track', close: 'Getting close', overGoalPill: 'Over your goal',
-    goalNone: 'Set a goal for the month and Bloom will tell you how much you can spend each day.',
-    goalPerDay: (m, d) => `To stay under your goal, you can spend <strong>${m} a day</strong> for the next ${d} ${d === 1 ? 'day' : 'days'}.`,
-    goalOver: m => `You're <strong>${m} over</strong> your goal this month. Tomorrow's a fresh start!`,
-    changeGoal: 'Change goal', setGoal: 'Set a goal', goalLabel: 'Monthly spending goal',
-    save: 'Save', cancel: 'Cancel', removeGoal: 'Remove goal',
+    leftSpend: m => m + ' left to spend', overGoal: m => m + ' over your budget',
+    onTrack: 'On track', close: 'Getting close', overGoalPill: 'Over your budget',
+    goalNone: 'Set a budget for the month and Bloom will tell you how much you can spend each day.',
+    goalPerDay: (m, d) => `To stay under your budget, you can spend <strong>${m} a day</strong> for the next ${d} ${d === 1 ? 'day' : 'days'}.`,
+    goalOver: m => `You're <strong>${m} over</strong> your budget this month. Tomorrow's a fresh start!`,
+    changeGoal: 'Change budget', setGoal: 'Set a budget', goalLabel: 'Monthly spending budget',
+    save: 'Save', cancel: 'Cancel', removeGoal: 'Remove budget',
     recent: 'Recent purchases', purchases: 'Purchases',
     emptyMonth: 'Nothing logged yet this month. Tap the yellow <strong>+</strong> whenever you buy something, and the total adds up here.',
     emptyOld: 'No purchases in this month.',
@@ -564,9 +564,9 @@ const T = {
     date: 'Date', pickDate: 'Pick date',
     becomes: (mn, m) => `${mn} total becomes <strong>${m}</strong>`,
     typePrice: 'Type the price first.', saved: 'Saved', added: m => 'Added ' + m, deleted: 'Deleted', undo: 'Undo',
-    avg: 'Monthly average', totals: 'Monthly totals', yearTotal: y => y + ' total', monthsH: 'Months', highest: 'Highest', lowest: 'Lowest', hiTag: 'High', loTag: 'Low', goalTag: 'Goal', keyUnder: 'Under goal', keyClose: 'Close', keyOver: 'Over goal', noYear: 'No spending this year.', yearSoFar: y => y + ' so far', soFar: ' (so far)',
+    avg: 'Monthly average', totals: 'Monthly totals', yearTotal: y => y + ' total', monthsH: 'Months', highest: 'Highest', lowest: 'Lowest', hiTag: 'High', loTag: 'Low', goalTag: 'Budget', keyUnder: 'Under budget', keyClose: 'Close', keyOver: 'Over budget', noYear: 'No spending this year.', yearSoFar: y => y + ' so far', soFar: ' (so far)',
     tapMonth: 'Tap a month to see its purchases.', currency: 'Currency',
-    monthlyGoal: m => 'Monthly goal: ' + m, noGoal: 'No monthly goal yet.',
+    monthlyGoal: m => 'Monthly budget: ' + m, noGoal: 'No monthly budget yet.',
     soundOn: 'On', soundOff: 'Off', soundsL: 'Click sounds', settings: 'Settings', berryH: 'Berry', tourL: "Berry's tour of the app", replay: 'Replay', introL: "Berry's welcome", dataH: 'Your data', csvL: 'All purchases as a spreadsheet (CSV)', impL: 'Bring in purchases from a spreadsheet (CSV)', imp: 'Import', impDone: n => 'Imported ' + n + (n === 1 ? ' purchase' : ' purchases'), impNone: 'No new purchases found in that file.',
     replayTour: "Replay Berry's tour", meetAgain: 'Meet Berry again',
     langNow: 'Language: English', langSwitch: '切换到中文',
@@ -575,15 +575,15 @@ const T = {
     csv: 'Download', copied: "Couldn't download here, so it's copied. Paste into Sheets or Excel.", downloaded: 'Spreadsheet downloaded', cantCopy: "Couldn't copy here.",
     syncLocal: 'Saved on this phone.', syncing: 'Syncing with your account…',
     syncFail: "Saved on this phone. Can't reach your account right now.", syncOk: 'Saved to your Claude account.',
-    goalRemoved: 'Goal removed', goalSet: m => 'Goal set to ' + m,
+    goalRemoved: 'Budget removed', goalSet: m => 'Budget set to ' + m,
     skipTour: 'Skip tour', next: 'Next', letsGo: "Let's go!",
     tour0: () => `This is your <b>Today</b> tab. It shows what you've spent today and your <b>daily budget</b>, which changes as you spend so you stay on track.`,
     tour1: () => `<b>This month</b> shows your total in the circle, and a calendar where each day turns <b>green</b> if you stayed on budget, <b>orange</b> if you went over, or <b>red</b> if you went way over. Tap a day to see what you bought.`,
     subsH: 'Subscriptions', generalH: 'General', subNote: 'Bloom adds each one to your spending on its payment day.', perMonth: m => m + ' a month', addSub: 'Add subscription', newSub: 'New subscription', editSub: 'Edit subscription', subEg: 'e.g. Spotify, Gym, Phone plan', repeats: 'Repeats', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly', nextPay: 'Next payment', saveSub: 'Save subscription', delSub: 'Delete subscription', nextOn: d => 'next ' + d, subTag: 'Subscription', subNameErr: 'Give it a name first.', subHow: 'On each payment day, Bloom adds it to your spending for you.', subPrev: (n, m) => `On each payment day, Bloom adds <strong>${n}, ${m}</strong> to your spending for you.`, subAdded: m => 'Saved, and added ' + m + ' for today',
-    yourDays: 'Your days', streak: n => '🔥 ' + n + '-day streak', streakNoGoal: 'Set a goal to start a streak', kUnder: 'Under budget', kOver: 'Over budget', kWay: '50%+ over', kNone: 'No spending', kSpent: 'Spent',
+    yourDays: 'Your days', streak: n => '🔥 ' + n + '-day streak', streakNoGoal: 'Set a budget to start a streak', kUnder: 'Under budget', kOver: 'Over budget', kWay: '50%+ over', kNone: 'No spending', kSpent: 'Spent',
     spentOn: d => 'Spent on ' + d, overBy: m => m + ' over', underB: 'On budget', noneDay: 'Nothing spent this day.',
     tour2: () => `<b>All months</b> has a graph, so you can see which months you spent more. Tap a bar to open that month.`,
-    tourS: () => `<b>Settings</b> is where you change your currency, language, goal and sounds, download your purchases as a spreadsheet, or start over.`,
+    tourS: () => `<b>Settings</b> is where you change your currency, language, budget and sounds, download your purchases as a spreadsheet, or start over.`,
     tour3: () => `Bought something? Tap the yellow <b>+</b>, type the price, and you're done. The name is optional!`,
     tour4: n => `That's everything${n ? ', ' + n : ''}! Let's make your finances <b>bloom</b>!`
   },
@@ -595,8 +595,8 @@ const T = {
     askName: '你叫什么名字？', yourName: '你的名字', thatsMe: '就是我！',
     nameErr: '贝里很想知道你的名字！',
     goalHi: n => '很高兴认识你，' + n + '！',
-    askGoal: '这个月你最多想花多少钱？我会帮你控制在目标以内。',
-    setMyGoal: '设定目标', skipNow: '先跳过',
+    askGoal: '这个月你最多想花多少钱？我会帮你控制在预算以内。',
+    setMyGoal: '设定预算', skipNow: '先跳过',
     goalErr: '请输入金额，比如 1500，或者点“先跳过”。',
     bye: n => '好的，' + n + '，我们开始吧！',
     today: '今天', yesterday: '昨天', thisMonth: '本月', allMonths: '所有月份',
@@ -610,13 +610,13 @@ const T = {
     noName: '未命名',
     spentThis: '本月已花', spentIn: m => m + '已花',
     same: p => '和' + p + '一样', less: (a, p) => '比' + p + '少 ' + a, more: (a, p) => '比' + p + '多 ' + a,
-    leftSpend: m => '还能花 ' + m, overGoal: m => '超出目标 ' + m,
-    onTrack: '进展顺利', close: '快到目标了', overGoalPill: '超出目标',
-    goalNone: '设定一个月度目标，Bloom 会告诉你每天可以花多少钱。',
-    goalPerDay: (m, d) => `想不超出目标，接下来 ${d} 天你每天可以花 <strong>${m}</strong>。`,
-    goalOver: m => `这个月你已经超出目标 <strong>${m}</strong>。明天又是新的开始！`,
-    changeGoal: '修改目标', setGoal: '设定目标', goalLabel: '每月消费目标',
-    save: '保存', cancel: '取消', removeGoal: '删除目标',
+    leftSpend: m => '还能花 ' + m, overGoal: m => '超出预算 ' + m,
+    onTrack: '进展顺利', close: '快到预算了', overGoalPill: '超出预算',
+    goalNone: '设定一个月度预算，Bloom 会告诉你每天可以花多少钱。',
+    goalPerDay: (m, d) => `想不超出预算，接下来 ${d} 天你每天可以花 <strong>${m}</strong>。`,
+    goalOver: m => `这个月你已经超出预算 <strong>${m}</strong>。明天又是新的开始！`,
+    changeGoal: '修改预算', setGoal: '设定预算', goalLabel: '每月消费预算',
+    save: '保存', cancel: '取消', removeGoal: '删除预算',
     recent: '最近的消费', purchases: '消费明细',
     emptyMonth: '这个月还没有记录。每次买东西就点黄色的 <strong>+</strong>，总额会在这里累加。',
     emptyOld: '这个月没有消费。',
@@ -625,9 +625,9 @@ const T = {
     date: '日期', pickDate: '选日期',
     becomes: (mn, m) => `${mn}总额将变成 <strong>${m}</strong>`,
     typePrice: '请先输入价格。', saved: '已保存', added: m => '已添加 ' + m, deleted: '已删除', undo: '撤销',
-    avg: '月平均', totals: '每月总计', yearTotal: y => y + ' 年总计', monthsH: '月份', highest: '最高', lowest: '最低', hiTag: '最高', loTag: '最低', goalTag: '目标', keyUnder: '低于目标', keyClose: '接近目标', keyOver: '超出目标', noYear: '这一年没有消费。', yearSoFar: y => y + ' 年至今', soFar: '（至今）',
+    avg: '月平均', totals: '每月总计', yearTotal: y => y + ' 年总计', monthsH: '月份', highest: '最高', lowest: '最低', hiTag: '最高', loTag: '最低', goalTag: '预算', keyUnder: '低于预算', keyClose: '接近预算', keyOver: '超出预算', noYear: '这一年没有消费。', yearSoFar: y => y + ' 年至今', soFar: '（至今）',
     tapMonth: '点一个月份，查看那个月的消费。', currency: '货币',
-    monthlyGoal: m => '每月目标：' + m, noGoal: '还没有设定每月目标。',
+    monthlyGoal: m => '每月预算：' + m, noGoal: '还没有设定每月预算。',
     soundOn: '开', soundOff: '关', soundsL: '点击音效', settings: '设置', berryH: '贝里', tourL: '贝里的应用导览', replay: '再看一遍', introL: '贝里的欢迎', dataH: '你的数据', csvL: '所有消费导出为表格（CSV）', impL: '从表格（CSV）导入消费', imp: '导入', impDone: n => '已导入 ' + n + ' 笔消费', impNone: '这个文件里没有新的消费。',
     replayTour: '再看一遍贝里的导览', meetAgain: '再见一次贝里',
     langNow: '语言：中文', langSwitch: 'Switch to English',
@@ -636,15 +636,15 @@ const T = {
     csv: '下载', copied: '这里无法下载，已复制，可以粘贴到表格或 Excel。', downloaded: '表格已下载', cantCopy: '这里无法复制。',
     syncLocal: '已保存在这部手机上。', syncing: '正在同步到你的账户…',
     syncFail: '已保存在这部手机上，暂时连不上你的账户。', syncOk: '已保存到你的 Claude 账户。',
-    goalRemoved: '目标已删除', goalSet: m => '目标已设为 ' + m,
+    goalRemoved: '预算已删除', goalSet: m => '预算已设为 ' + m,
     skipTour: '跳过导览', next: '下一步', letsGo: '出发吧！',
     tour0: () => `这是<b>今天</b>页面。这里显示你今天花了多少，还有你的<b>每日预算</b>。它会随着你的消费变化，帮你不超支。`,
     tour1: () => `<b>本月</b>的圆环显示你的总花费，下面的日历里，没超预算的日子是<b>绿色</b>，超出预算是<b>橙色</b>，超出很多是<b>红色</b>。点一天就能看到那天买了什么。`,
     subsH: '订阅', generalH: '通用', subNote: '每到付款日，Bloom 会自动把它记进你的消费。', perMonth: m => '每月 ' + m, addSub: '添加订阅', newSub: '新订阅', editSub: '编辑订阅', subEg: '例如：Spotify、健身房、话费', repeats: '重复', weekly: '每周', monthly: '每月', yearly: '每年', nextPay: '下次付款', saveSub: '保存订阅', delSub: '删除订阅', nextOn: d => '下次 ' + d, subTag: '订阅', subNameErr: '先给它起个名字吧。', subHow: '每到付款日，Bloom 会自动把它记进你的消费。', subPrev: (n, m) => `每到付款日，Bloom 会自动记下 <strong>${n}，${m}</strong>。`, subAdded: m => '已保存，今天已记下 ' + m,
-    yourDays: '每一天', streak: n => '🔥 连续 ' + n + ' 天', streakNoGoal: '设定目标就能开始连续记录', kUnder: '没超预算', kOver: '超出预算', kWay: '超出 50% 以上', kNone: '没有消费', kSpent: '有消费',
+    yourDays: '每一天', streak: n => '🔥 连续 ' + n + ' 天', streakNoGoal: '设定预算就能开始连续记录', kUnder: '没超预算', kOver: '超出预算', kWay: '超出 50% 以上', kNone: '没有消费', kSpent: '有消费',
     spentOn: d => d + ' 花了', overBy: m => '超出 ' + m, underB: '没超预算', noneDay: '这一天没有消费。',
     tour2: () => `<b>所有月份</b>有一个图表，让你看出哪个月花得比较多。点一根柱子就能打开那个月。`,
-    tourS: () => `在<b>设置</b>里可以修改货币、语言、目标和音效，下载消费表格，或者重新开始。`,
+    tourS: () => `在<b>设置</b>里可以修改货币、语言、预算和音效，下载消费表格，或者重新开始。`,
     tour3: () => `买了东西？点黄色的 <b>+</b>，输入价格就完成了。名称可以不填！`,
     tour4: n => `就是这些啦${n ? '，' + n : ''}！让你的财务<b>开花</b>吧！`
   }
@@ -733,6 +733,8 @@ function dayName(s) {
 /* ---------- goal helpers ---------- */
 const LV = { green: ['#1f9d55', 'onTrack'], orange: ['#f08c00', 'close'], red: ['#e03131', 'overGoalPill'] };
 const lvl = r => r > 1 ? 'red' : r >= .75 ? 'orange' : 'green';
+// All months uses the same rules as the This month calendar: under budget, over budget, 50%+ over
+const mLvl = r => r > 1.5 ? 'red' : r > 1 ? 'orange' : 'green';
 function setBar(id, r) {
   const b = $(id); b.classList.toggle('hide', r === null);
   if (r === null) return;
@@ -901,7 +903,7 @@ function renderMonths() {
   html += '<div class="ybars">' + tots.map(([m, t], i) => {
     const lab = new Date(S.year, i, 1).toLocaleDateString(LOC(), { month: 'short' });
     const fut = t === null, h = fut ? 0 : Math.max(t ? 1.5 : 0, pct(t));
-    const col = S.goal && t ? 'background:' + LV[lvl(t / S.goal)][0] : '';
+    const col = S.goal && t ? 'background:' + LV[mLvl(t / S.goal)][0] : '';
     const side = i < 2 ? 'l' : i > 9 ? 'r' : '';
     let tag = '';
     if (hi && m === hi[0]) tag = `<em class="${side}" style="bottom:${h}%;background:${LV.red[0]}">${esc(L('hiTag') + ' ' + short(t))}</em>`;
@@ -910,7 +912,7 @@ function renderMonths() {
     return `<button class="yb ${cls}" data-m="${esc(m)}" ${fut ? 'disabled' : ''} aria-label="${esc(monthName(m, true))}: ${esc(fut ? '' : money(t))}"><i style="height:${h}%;animation-delay:${i * 35}ms;${col}"></i>${tag}<span>${esc(lab)}</span></button>`;
   }).join('') + '</div></div>';
   $('mChart').innerHTML = html;
-  $('mKey').innerHTML = S.goal ? [['green', 'keyUnder'], ['orange', 'keyClose'], ['red', 'keyOver']].map(([k, t]) => `<span><i style="background:${LV[k][0]}"></i>${esc(L(t))}</span>`).join('') : '';
+  $('mKey').innerHTML = S.goal ? [['green', 'kUnder'], ['orange', 'kOver'], ['red', 'kWay']].map(([k, t]) => `<span><i style="background:${LV[k][0]}"></i>${esc(L(t))}</span>`).join('') : '';
   $('mKey').style.display = S.goal ? '' : 'none';
   const card = (lab, x) => `<div class="tile"><div>${esc(L(lab))}</div><strong>${esc(moneyRound(x[1]))}</strong><small>${esc(monthName(x[0], false))}</small></div>`;
   $('mHL').innerHTML = hi ? card('highest', hi) + card('lowest', lo) : '';
@@ -919,7 +921,7 @@ function renderMonths() {
   const lmax = Math.max(1, big);
   $('mList').innerHTML = list.length ? list.map(([m, t]) => {
     const c = m === now;
-    return `<button class="mon ${c ? 'cur' : ''}" data-m="${esc(m)}"><div class="r"><span>${esc(monthName(m, false))}${c ? L('soFar') : ''}</span><b>${esc(money(t))}</b></div><div class="bar"><i style="width:${Math.round(t / lmax * 100)}%;${S.goal && t ? 'background:' + LV[lvl(t / S.goal)][0] : ''}"></i></div></button>`;
+    return `<button class="mon ${c ? 'cur' : ''}" data-m="${esc(m)}"><div class="r"><span>${esc(monthName(m, false))}${c ? L('soFar') : ''}</span><b>${esc(money(t))}</b></div><div class="bar"><i style="width:${Math.round(t / lmax * 100)}%;${S.goal && t ? 'background:' + LV[mLvl(t / S.goal)][0] : ''}"></i></div></button>`;
   }).join('') : `<p class="foot">${esc(L('noYear'))}</p>`;
 }
 $('yPrev').onclick = () => { S.year--; renderMonths(); };
