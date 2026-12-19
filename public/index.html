@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Bloom</title>
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--sub:light-dark(#5b6672,#9aa6b2);--faint:light-dark(#8a949e,#77838f);--line:light-dark(#e6e9ed,#252c33);--card:light-dark(#f4f6f8,#192027);--track:light-dark(#eef1f4,#232a31);--acc:#ffd84a;--accink:#101418;--bad:light-dark(#c63b25,#ff7a63)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -1048,6 +1049,10 @@ $('aDel').onclick = () => {
   if (p) { remove(p.id); toast(L('deleted'), () => put(p)); }
 };
 $('tUndo').onclick = () => { if (undo) undo(); undo = null; $('toast').classList.remove('show'); };
+
+/* ---------- no pinch or double-tap zoom (iPhone ignores the viewport setting) ---------- */
+['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
 /* ---------- keep place when the app updates ---------- */
 const hot = window.claude?.hot;
