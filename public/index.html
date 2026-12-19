@@ -74,6 +74,20 @@ h2{font-size:18px;font-weight:800;margin:26px 0 4px}
 .bar i{display:block;height:100%;border-radius:6px;background:var(--ink)}
 .mon.cur .bar i{background:var(--acc)}
 .foot{font-size:13px;color:var(--sub);margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.shead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.shead h2{margin-top:6px}
+.shead span{font-size:13px;font-weight:700;color:var(--sub)}
+.snote{font-size:13px;color:var(--sub);margin:-12px 0 8px}
+.subrow{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:12px 0;border-top:1px solid var(--line);text-align:start;color:var(--ink)}
+.subrow:first-child{border-top:0}
+.subrow .av{flex:none;width:36px;height:36px;border-radius:10px;color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px}
+.subrow .tx{flex:1;min-width:0}
+.subrow .tx b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.subrow .tx small{font-size:12px;color:var(--sub);font-weight:600}
+.subrow .am{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+.subadd{display:block;width:100%;border:0;background:none;text-align:start;font-size:15px;font-weight:800;min-height:52px;color:var(--ink)}
+.subrow+.subadd{border-top:1px solid var(--line)}
+.tag{font-style:normal;display:inline-block;font-size:11px;font-weight:800;background:#e8f0fe;color:#2f5bb7;border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:1px}
 .sgroup{background:var(--card);border-radius:18px;padding:2px 16px;margin-bottom:22px}
 .srow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--line);font-size:15px;font-weight:600}
 .srow:first-child{border-top:0}
@@ -340,6 +354,31 @@ button.cd:active{transform:scale(.92)}
     <div class="dnav"><button class="lnk" id="dPrev"></button><button class="lnk" id="dNext"></button></div>
   </section>
 
+  <!-- Add or edit a subscription -->
+  <section id="sub" class="hide">
+    <div class="top">
+      <button class="lnk" id="sCancel" style="color:var(--sub);font-weight:600" data-i18n="cancel">Cancel</button>
+      <h1 id="sTitle" style="font-size:18px">New subscription</h1>
+      <span style="width:52px"></span>
+    </div>
+    <form id="sForm" novalidate>
+      <label class="lbl" for="sName" style="margin-top:20px" data-i18n="nameCol">Name</label>
+      <input class="txt" id="sName" type="text" maxlength="60" autocomplete="off" data-i18n-ph="subEg" placeholder="e.g. Spotify, Gym, Phone plan">
+      <label class="lbl" for="sAmt" style="margin-top:18px" data-i18n="price">Price</label>
+      <div class="price"><span id="sSym">$</span><input id="sAmt" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+      <span class="lbl" style="margin-top:18px" id="sRepL" data-i18n="repeats">Repeats</span>
+      <div class="dates" role="group" aria-labelledby="sRepL" id="sRep">
+        <button type="button" data-rep="w" data-i18n="weekly">Weekly</button><button type="button" data-rep="m" data-i18n="monthly">Monthly</button><button type="button" data-rep="y" data-i18n="yearly">Yearly</button>
+      </div>
+      <label class="lbl" for="sNext" style="margin-top:18px" data-i18n="nextPay">Next payment</label>
+      <input class="txt" id="sNext" type="date">
+      <div class="preview" id="sPrev"></div>
+      <div class="err" id="sErr" role="alert"></div>
+      <button class="btn acc" id="sSave" type="submit" data-i18n="saveSub">Save subscription</button>
+      <button class="btn warn hide" id="sDel" type="button" data-i18n="delSub">Delete subscription</button>
+    </form>
+  </section>
+
   <!-- Add or edit a purchase -->
   <section id="add" class="hide">
     <div class="top">
@@ -383,6 +422,10 @@ button.cd:active{transform:scale(.92)}
   <!-- Settings -->
   <section id="settings" class="hide">
     <div class="top"><h1 data-i18n="settings">Settings</h1></div>
+    <div class="shead"><h2 data-i18n="subsH">Subscriptions</h2><span id="subTot"></span></div>
+    <div class="sgroup" id="subList"></div>
+    <p class="snote" data-i18n="subNote">Bloom adds each one to your spending on its payment day.</p>
+    <h2 data-i18n="generalH">General</h2>
     <div class="sgroup">
       <label class="srow"><span data-i18n="currency">Currency</span><select id="mCur"></select></label>
       <div class="srow"><span data-i18n="langNow">Language: English</span><button class="lnk" id="mLang" data-i18n="langSwitch">切换到中文</button></div>
@@ -432,13 +475,13 @@ const CURS = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'CNY', 'HKD', 'TWD', 'SGD', 'JP
 const KEY = 'purchaseTracker.v1';
 
 // p: purchases by id; pend/pendDel: changes not yet in the account copy
-const S = { day: '', lang: 'en', goal: 0, sound: true, toured: false, back: 'today', p: {}, cur: 'CAD', curSet: false, name: '', named: false, pend: {}, pendDel: {}, view: 'today', month: thisMonth(), edit: null };
+const S = { subs: {}, sub: null, day: '', lang: 'en', goal: 0, sound: true, toured: false, back: 'today', p: {}, cur: 'CAD', curSet: false, name: '', named: false, pend: {}, pendDel: {}, view: 'today', month: thisMonth(), edit: null };
 let col = null, setRef = null, live = false;
 
 function loadLocal() {
-  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d) { S.p = d.p || {}; if (d.curSet && d.cur) { S.cur = d.cur; S.curSet = true; } S.name = d.name || ''; S.named = !!d.named; S.sound = d.sound !== false; S.goal = +d.goal || 0; if (d.lang === 'zh' || d.lang === 'en') S.lang = d.lang; S.toured = !!d.toured; S.pend = d.pend || {}; S.pendDel = d.pendDel || {}; } } catch (e) {}
+  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d) { S.p = d.p || {}; if (d.curSet && d.cur) { S.cur = d.cur; S.curSet = true; } S.name = d.name || ''; S.named = !!d.named; S.sound = d.sound !== false; S.goal = +d.goal || 0; if (d.lang === 'zh' || d.lang === 'en') S.lang = d.lang; if (d.subs && typeof d.subs === 'object') S.subs = d.subs; S.toured = !!d.toured; S.pend = d.pend || {}; S.pendDel = d.pendDel || {}; } } catch (e) {}
 }
-function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify({ p: S.p, cur: S.cur, curSet: S.curSet, name: S.name, named: S.named, sound: S.sound, toured: S.toured, goal: S.goal, lang: S.lang, pend: S.pend, pendDel: S.pendDel })); } catch (e) {} }
+function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify({ p: S.p, cur: S.cur, curSet: S.curSet, name: S.name, named: S.named, sound: S.sound, toured: S.toured, goal: S.goal, lang: S.lang, subs: S.subs, pend: S.pend, pendDel: S.pendDel })); } catch (e) {} }
 
 let nf, nfCur;
 function money(n) {
@@ -504,6 +547,7 @@ const T = {
     skipTour: 'Skip tour', next: 'Next', letsGo: "Let's go!",
     tour0: () => `This is your <b>Today</b> tab. It shows what you've spent today and your <b>daily budget</b>, which changes as you spend so you stay on track.`,
     tour1: () => `<b>This month</b> shows your total in the circle, and a calendar where each day turns <b>green</b> if you stayed on budget, <b>orange</b> if you went over, or <b>red</b> if you went way over. Tap a day to see what you bought.`,
+    subsH: 'Subscriptions', generalH: 'General', subNote: 'Bloom adds each one to your spending on its payment day.', perMonth: m => m + ' a month', addSub: 'Add subscription', newSub: 'New subscription', editSub: 'Edit subscription', subEg: 'e.g. Spotify, Gym, Phone plan', repeats: 'Repeats', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly', nextPay: 'Next payment', saveSub: 'Save subscription', delSub: 'Delete subscription', nextOn: d => 'next ' + d, subTag: 'Subscription', subNameErr: 'Give it a name first.', subHow: 'On each payment day, Bloom adds it to your spending for you.', subPrev: (n, m) => `On each payment day, Bloom adds <strong>${n}, ${m}</strong> to your spending for you.`, subAdded: m => 'Saved, and added ' + m + ' for today',
     yourDays: 'Your days', streak: n => '🔥 ' + n + '-day streak', kUnder: 'Under budget', kOver: 'Over budget', kWay: '50%+ over', kNone: 'No spending', kSpent: 'Spent',
     spentOn: d => 'Spent on ' + d, overBy: m => m + ' over', underB: 'On budget', noneDay: 'Nothing spent this day.',
     tour2: () => `<b>All months</b> has a graph, so you can see which months you spent more. Tap a bar to open that month.`,
@@ -564,6 +608,7 @@ const T = {
     skipTour: '跳过导览', next: '下一步', letsGo: '出发吧！',
     tour0: () => `这是<b>今天</b>页面。这里显示你今天花了多少，还有你的<b>每日预算</b>。它会随着你的消费变化，帮你不超支。`,
     tour1: () => `<b>本月</b>的圆环显示你的总花费，下面的日历里，没超预算的日子是<b>绿色</b>，超出预算是<b>橙色</b>，超出很多是<b>红色</b>。点一天就能看到那天买了什么。`,
+    subsH: '订阅', generalH: '通用', subNote: '每到付款日，Bloom 会自动把它记进你的消费。', perMonth: m => '每月 ' + m, addSub: '添加订阅', newSub: '新订阅', editSub: '编辑订阅', subEg: '例如：Spotify、健身房、话费', repeats: '重复', weekly: '每周', monthly: '每月', yearly: '每年', nextPay: '下次付款', saveSub: '保存订阅', delSub: '删除订阅', nextOn: d => '下次 ' + d, subTag: '订阅', subNameErr: '先给它起个名字吧。', subHow: '每到付款日，Bloom 会自动把它记进你的消费。', subPrev: (n, m) => `每到付款日，Bloom 会自动记下 <strong>${n}，${m}</strong>。`, subAdded: m => '已保存，今天已记下 ' + m,
     yourDays: '每一天', streak: n => '🔥 连续 ' + n + ' 天', kUnder: '没超预算', kOver: '超出预算', kWay: '超出 50% 以上', kNone: '没有消费', kSpent: '有消费',
     spentOn: d => d + ' 花了', overBy: m => '超出 ' + m, underB: '没超预算', noneDay: '这一天没有消费。',
     tour2: () => `<b>所有月份</b>有一个图表，让你看出哪个月花得比较多。点一根柱子就能打开那个月。`,
@@ -601,7 +646,7 @@ function put(p) { S.p[p.id] = p; delete S.pendDel[p.id]; S.pend[p.id] = 1; saveL
 function remove(id) { delete S.p[id]; delete S.pend[id]; S.pendDel[id] = 1; saveLocal(); render(); pushDel(id); }
 async function pushCur() {
   if (!setRef) { S.pend.settings = 1; saveLocal(); return; }
-  try { await setRef.set({ cur: S.cur, curSet: S.curSet, name: S.name, named: S.named, sound: S.sound, toured: S.toured, goal: S.goal, lang: S.lang }); delete S.pend.settings; } catch (e) { S.pend.settings = 1; }
+  try { await setRef.set({ cur: S.cur, curSet: S.curSet, name: S.name, named: S.named, sound: S.sound, toured: S.toured, goal: S.goal, lang: S.lang, subs: S.subs }); delete S.pend.settings; } catch (e) { S.pend.settings = 1; }
   saveLocal();
 }
 
@@ -629,14 +674,16 @@ async function connect() {
     for (const k in S.pend) if (k !== 'settings' && S.p[k]) p[k] = S.p[k];
     for (const k in S.pendDel) delete p[k];
     S.p = p;
-    if (set && !S.pend.settings) { if (set.curSet && typeof set.cur === 'string') { S.cur = set.cur; S.curSet = true; } if (set.named) { S.name = typeof set.name === 'string' ? set.name : ''; S.named = true; } if (set.sound === false) S.sound = false; if (set.toured) S.toured = true; if (typeof set.goal === 'number') S.goal = set.goal; if (set.lang === 'zh' || set.lang === 'en') { if (set.lang !== S.lang) { S.lang = set.lang; applyLang(); } } }
+    if (set && !S.pend.settings) { if (set.curSet && typeof set.cur === 'string') { S.cur = set.cur; S.curSet = true; } if (set.named) { S.name = typeof set.name === 'string' ? set.name : ''; S.named = true; } if (set.sound === false) S.sound = false; if (set.toured) S.toured = true; if (typeof set.goal === 'number') S.goal = set.goal; if (set.subs && typeof set.subs === 'object') S.subs = set.subs;
+      if (set.lang === 'zh' || set.lang === 'en') { if (set.lang !== S.lang) { S.lang = set.lang; applyLang(); } } }
     if (!snap.metadata.fromCache) {
       live = true; clearTimeout(timer); syncNote('syncOk');
       if (!flushed) { flushed = true; for (const k in S.pend) k === 'settings' ? pushCur() : S.p[k] && push(S.p[k]); for (const k in S.pendDel) pushDel(k); }
     }
     saveLocal();
     if (S.named && !$('splash').dataset.replay && (!$('st1').classList.contains('hide') || !$('stLang').classList.contains('hide'))) closeSplash();
-    if (S.view !== 'add') render();
+    runSubs();
+    if (S.view !== 'add' && S.view !== 'sub') render();
   }, () => { clearTimeout(timer); col = setRef = null; syncNote('syncLocal'); });
 }
 
@@ -663,7 +710,7 @@ const pill = r => `<span class="pill" style="background:${LV[lvl(r)][0]}">${L(LV
 function daysLeft() { const n = new Date(); return new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate() - n.getDate() + 1; }
 
 /* ---------- screens ---------- */
-const itemRow = p => `<button class="item" data-id="${esc(p.id)}"><span class="${p.name ? '' : 'none'}">${esc(p.name || L('noName'))}</span><b>${esc(money(p.amt))}</b></button>`;
+const itemRow = p => `<button class="item" data-id="${esc(p.id)}"><span class="${p.name ? '' : 'none'}">${esc(p.name || L('noName'))}${p.sub ? `<i class="tag">↻ ${esc(L('subTag'))}</i>` : ''}</span><b>${esc(money(p.amt))}</b></button>`;
 let ringFrom = '';
 function renderToday() {
   const d = today(), list = Object.values(S.p).filter(p => p.date === d).sort((a, b) => (b.ts || 0) - (a.ts || 0)), t = total(list);
@@ -803,7 +850,84 @@ function renderMonths() {
   }).join('');
 }
 
+/* ---------- subscriptions ---------- */
+const AVC = ['#178f45', '#5b4bdb', '#d97757', '#2f5bb7', '#c2255c', '#0c8599', '#e67700'];
+const avColor = n => AVC[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % AVC.length];
+const perMonth = x => x.rep === 'w' ? x.amt * 52 / 12 : x.rep === 'y' ? x.amt / 12 : x.amt;
+function nextDate(x) {
+  const [y, m, d] = x.next.split('-').map(Number);
+  if (x.rep === 'w') return ymd(new Date(y, m - 1, d + 7));
+  const day = x.day || d, ny = x.rep === 'y' ? y + 1 : y, nm = x.rep === 'y' ? m - 1 : m;
+  const last = new Date(ny, nm + 1, 0).getDate();
+  return ymd(new Date(ny, nm, Math.min(day, last)));
+}
+// log every payment that's due (ids are fixed per payment, so nothing is ever added twice)
+function runSubs() {
+  let changed = false; const td = today();
+  for (const x of Object.values(S.subs)) {
+    let guard = 0;
+    while (x.next && x.next <= td && guard++ < 400) {
+      const id = 's-' + x.id + '-' + x.next;
+      if (!S.p[id] && !S.pendDel[id]) { const p = { id, amt: x.amt, name: x.name, date: x.next, ts: Date.now(), sub: x.id }; S.p[id] = p; S.pend[id] = 1; push(p); }
+      x.next = nextDate(x); changed = true;
+    }
+  }
+  if (changed) { saveLocal(); pushCur(); }
+  return changed;
+}
+function renderSubs() {
+  const list = Object.values(S.subs).sort((a, b) => a.next.localeCompare(b.next));
+  const tot = list.reduce((a, x) => a + perMonth(x), 0);
+  $('subTot').textContent = list.length ? L('perMonth', money(Math.round(tot * 100) / 100)) : '';
+  const rl = { w: L('weekly'), m: L('monthly'), y: L('yearly') };
+  $('subList').innerHTML = list.map(x => {
+    const [y, m, d] = x.next.split('-').map(Number);
+    const nd = new Date(y, m - 1, d).toLocaleDateString(LOC(), { month: 'short', day: 'numeric' });
+    return `<button class="subrow" data-sub="${esc(x.id)}"><span class="av" style="background:${avColor(x.name)}">${esc([...x.name][0] || '?').toUpperCase()}</span><span class="tx"><b>${esc(x.name)}</b><small>${esc(rl[x.rep])} · ${esc(L('nextOn', nd))}</small></span><span class="am">${esc(money(x.amt))}</span></button>`;
+  }).join('') + `<button class="subadd" id="subAdd">+ ${esc(L('addSub'))}</button>`;
+}
+let subRep = 'm';
+function openSub(x) {
+  S.sub = x ? x.id : null;
+  $('sTitle').textContent = L(x ? 'editSub' : 'newSub');
+  $('sName').value = x ? x.name : ''; $('sAmt').value = x ? String(x.amt) : '';
+  $('sNext').value = x ? x.next : today(); subRep = x ? x.rep : 'm';
+  $('sSym').textContent = sym(); $('sErr').textContent = '';
+  $('sDel').classList.toggle('hide', !x);
+  S.back = 'settings'; go('sub');
+  if (!x) setTimeout(() => $('sName').focus(), 50);
+}
+function renderSub() {
+  document.querySelectorAll('#sRep [data-rep]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rep === subRep));
+  const n = $('sName').value.trim(), a = parseMoney($('sAmt').value);
+  $('sPrev').innerHTML = n && a ? L('subPrev', esc(n), esc(money(a))) : esc(L('subHow'));
+}
+$('subList').addEventListener('click', e => {
+  if (e.target.closest('#subAdd')) return openSub(null);
+  const b = e.target.closest('[data-sub]'); if (b && S.subs[b.dataset.sub]) openSub(S.subs[b.dataset.sub]);
+});
+$('sRep').addEventListener('click', e => { const b = e.target.closest('[data-rep]'); if (b) { subRep = b.dataset.rep; renderSub(); } });
+['sName', 'sAmt', 'sNext'].forEach(i => $(i).addEventListener('input', () => { $('sErr').textContent = ''; renderSub(); }));
+$('sCancel').onclick = () => go('settings');
+$('sForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('sName').value.trim().slice(0, 60), amt = parseMoney($('sAmt').value), next = $('sNext').value || today();
+  if (!name) { $('sErr').textContent = L('subNameErr'); $('sName').focus(); return; }
+  if (!amt) { $('sErr').textContent = L('typePrice'); $('sAmt').focus(); return; }
+  const id = S.sub || ('u' + Date.now().toString(36));
+  S.subs[id] = { id, name, amt, rep: subRep, next, day: +next.slice(8, 10) };
+  S.sub = null; saveLocal(); pushCur();
+  const added = runSubs();
+  go('settings'); toast(added ? L('subAdded', money(amt)) : L('saved'));
+});
+$('sDel').onclick = () => {
+  const x = S.subs[S.sub]; if (!x) return;
+  delete S.subs[S.sub]; S.sub = null; saveLocal(); pushCur(); go('settings');
+  toast(L('deleted'), () => { S.subs[x.id] = x; saveLocal(); pushCur(); render(); });
+};
+
 function renderSettings() {
+  renderSubs();
   if (!$('mCur').options.length) $('mCur').innerHTML = CURS.map(c => `<option>${c}</option>`).join('');
   if (!CURS.includes(S.cur)) $('mCur').insertAdjacentHTML('afterbegin', `<option>${esc(S.cur)}</option>`);
   $('mCur').value = S.cur;
@@ -826,17 +950,17 @@ function renderAdd() {
 }
 
 function render() {
-  for (const v of ['today', 'home', 'day', 'add', 'months', 'settings']) $(v).classList.toggle('hide', S.view !== v);
-  $('dock').classList.toggle('hide', S.view === 'add');
+  for (const v of ['today', 'home', 'day', 'add', 'sub', 'months', 'settings']) $(v).classList.toggle('hide', S.view !== v);
+  $('dock').classList.toggle('hide', S.view === 'add' || S.view === 'sub');
   document.querySelectorAll('.tabs [data-v]').forEach(b => b.dataset.v === (S.view === 'day' ? 'home' : S.view) ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  if (S.view === 'today') renderToday(); else if (S.view === 'home') renderHome(); else if (S.view === 'months') renderMonths(); else if (S.view === 'settings') renderSettings(); else if (S.view === 'day') renderDay(); else renderAdd();
+  if (S.view === 'today') renderToday(); else if (S.view === 'home') renderHome(); else if (S.view === 'months') renderMonths(); else if (S.view === 'settings') renderSettings(); else if (S.view === 'day') renderDay(); else if (S.view === 'sub') renderSub(); else renderAdd();
 }
-const ORDER = { today: 0, home: 1, day: 1.5, months: 2, settings: 3, add: 4 };
+const ORDER = { today: 0, home: 1, day: 1.5, months: 2, settings: 3, sub: 4, add: 4 };
 function go(v) {
   const from = S.view; if (from !== v) ringFrom = ''; S.view = v; render(); scrollTo(0, 0); snap();
   if (from === v) return;
   const el = $(v); el.classList.remove('enter', 'enter-back', 'enter-up', 'fadein'); void el.offsetWidth;
-  el.classList.add(v === 'add' ? 'enter-up' : ORDER[v] > ORDER[from] ? 'enter' : 'enter-back');
+  el.classList.add(v === 'add' || v === 'sub' ? 'enter-up' : ORDER[v] > ORDER[from] ? 'enter' : 'enter-back');
 }
 function popTotal() { const h = document.querySelector('#' + S.view + ' .hero'); if (!h) return; h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); }
 
@@ -1023,7 +1147,7 @@ $('mFresh').onclick = () => {
   }
   delete b.dataset.armed; b.textContent = L('fresh');
   Object.keys(S.p).forEach(remove);
-  S.name = ''; S.named = false; S.toured = false; S.goal = 0; S.lang = 'en'; saveLocal(); pushCur(); applyLang();
+  S.name = ''; S.named = false; S.toured = false; S.goal = 0; S.lang = 'en'; S.subs = {}; saveLocal(); pushCur(); applyLang();
   S.month = thisMonth(); go('today');
   splash(true);
 };
@@ -1134,7 +1258,7 @@ $('mImp').addEventListener('change', async e => {
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 
 function start(d) {
-  loadLocal(); applyLang();
+  loadLocal(); runSubs(); applyLang();
   d = d || {};
   if (d.month) S.month = d.month;
   if (d.view === 'add') {
@@ -1143,6 +1267,7 @@ function start(d) {
     if (['today', 'home', 'day', 'months', 'settings'].includes(d.back)) S.back = d.back;
     renderAdd();
   } else { if (d.day) S.day = d.day;
+    if (d.view === 'sub') d.view = 'settings';
     S.view = (d.view === 'day' && S.day) || ['home', 'months', 'settings'].includes(d.view) ? d.view : 'today'; render(); }
   splash();
   connect();
