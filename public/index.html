@@ -239,7 +239,7 @@ body.dev .app{margin-top:38px}
 .tapnext{font-size:14px!important;font-weight:700;color:#8a7d4f!important;margin:6px 0 0!important;animation:blink 1.6s ease-in-out infinite}
 @keyframes blink{50%{opacity:.35}}
 .hdots b{animation:blink 1.2s infinite}.hdots b:nth-child(2){animation-delay:.2s}.hdots b:nth-child(3){animation-delay:.4s}
-#stVisit>*:not(.hide){animation:up .4s both cubic-bezier(.2,.8,.2,1)}
+#stVisit>*:not(.hide),#v4>*:not(.hide){animation:up .4s both cubic-bezier(.2,.8,.2,1)}
 .splash.wow1 .eyesN,.splash.wow2 .eyesN,.splash.wow2 .mouthN{display:none}
 .splash.wow1 .eyesW1,.splash.wow2 .eyesW2,.splash.wow2 .mouthO{display:inline}
 .splash .sky{position:relative;width:min(260px,64vw);aspect-ratio:300/220;flex:none}
@@ -307,16 +307,14 @@ body.dev .app{margin-top:38px}
       </g>
       <g class="eyesN"><circle cx="-36" cy="-8" r="7" fill="#101418"/><circle cx="-33" cy="-11" r="2.4" fill="#fff"/>
       <circle cx="-50" cy="-6" r="6" fill="#101418"/><circle cx="-48" cy="-9" r="2" fill="#fff"/></g>
-      <g class="eyesW1"><circle cx="-36" cy="-10" r="10" fill="#fff" stroke="#101418" stroke-width="2.6"/><circle cx="-35" cy="-10" r="3.2" fill="#101418"/>
-      <circle cx="-52" cy="-8" r="8.5" fill="#fff" stroke="#101418" stroke-width="2.4"/><circle cx="-51" cy="-8" r="2.8" fill="#101418"/></g>
-      <g class="eyesW2"><circle cx="-36" cy="-12" r="12.5" fill="#fff" stroke="#101418" stroke-width="2.8"/><circle cx="-35" cy="-12" r="2.8" fill="#101418"/>
-      <circle cx="-51.5" cy="-9" r="9.8" fill="#fff" stroke="#101418" stroke-width="2.6"/><circle cx="-50.5" cy="-9" r="2.4" fill="#101418"/>
-      <path d="M-44 -30 Q -36 -35 -28 -31" stroke="#101418" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M-60 -26 Q -54 -30 -48 -28" stroke="#101418" stroke-width="2.8" fill="none" stroke-linecap="round"/></g>
-      <ellipse cx="-50" cy="10" rx="7" ry="4.5" fill="#ff9fb8"/>
-      <ellipse cx="-24" cy="12" rx="7" ry="4.5" fill="#ff9fb8"/>
+      <g class="eyesW1"><ellipse cx="-34" cy="-13" rx="9" ry="14" fill="#fff" stroke="#101418" stroke-width="3"/>
+      <ellipse cx="-52" cy="-10" rx="7" ry="12" fill="#fff" stroke="#101418" stroke-width="2.8"/></g>
+      <g class="eyesW2"><ellipse cx="-34" cy="-14" rx="10" ry="16" fill="#fff" stroke="#101418" stroke-width="3.2"/>
+      <ellipse cx="-52" cy="-11" rx="7.8" ry="13.5" fill="#fff" stroke="#101418" stroke-width="3"/>
+      <path d="M-44 -40 Q -35 -46 -25 -40" stroke="#101418" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <path d="M-60 -33 Q -55 -38 -48 -36" stroke="#101418" stroke-width="3" fill="none" stroke-linecap="round"/></g>
       <path class="mouthN" d="M-41 14 L -38 18 L -35 14" stroke="#101418" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      <ellipse class="mouthO" cx="-38" cy="17" rx="3.6" ry="4.4" fill="#101418"/>
+      <ellipse class="mouthO" cx="-39" cy="20" rx="3.8" ry="4.8" fill="#101418"/>
       <g class="glasses" fill="none" stroke="#e03131" stroke-width="3.2" stroke-linecap="round">
         <circle cx="-34" cy="-9" r="10" fill="#ffffff55"/><circle cx="-54" cy="-7" r="8.5" fill="#ffffff55"/>
         <path d="M-45.5 -9 Q -44 -12 -44 -9"/><path d="M-24 -10 L -6 -14"/>
@@ -618,7 +616,7 @@ const T = {
     visitOver: (m, s, g) => `You spent ${s} of your ${g} in ${m}. That's okay!`,
     visitWay: (m, s, g) => `You spent ${s} of your ${g} in ${m}.`,
     vLets: m => `Let's see how you did in ${m}, shall we?`, vHmm: 'Hmm', vRead: 'Let me check my notes…', tapNext: 'Tap to continue',
-    wowUnder: 'Wowwwie! Good job staying under budget!', wowOver: 'Oopsie! We went a bit over budget.', wowWay: 'Wowwwie! You went over by quite a lot!', wowNone: 'All done!',
+    wowwie: 'Wowwwie!', wowUnder: 'Good job staying under budget!', wowOver: 'Oopsie! We went a bit over budget.', wowWay: 'You went over by quite a lot!', wowNone: 'All done!',
     visitNoGoal: (m, s) => `You spent ${s} in ${m}.`,
     visitAsk: (m, g) => `Would you like to keep your ${g} budget for ${m}?`, changeIt: 'Change it', saveBudget: 'Save budget', notNow: 'Not now',
     visitAskNew: m => `Would you like to set a budget for ${m}?`,
@@ -693,7 +691,7 @@ const T = {
     visitOver: (m, s, g) => `${m}你花了 ${s}，预算是 ${g}。没关系！`,
     visitWay: (m, s, g) => `${m}你花了 ${s}，预算是 ${g}。`,
     vLets: m => `我们来看看你${m}做得怎么样，好吗？`, vHmm: '嗯', vRead: '让我翻翻我的小本子…', tapNext: '点一下继续',
-    wowUnder: '哇哦！没超预算，真棒！', wowOver: '哎呀！稍微超出预算了一点。', wowWay: '哇哦哦！超出预算好多呀！', wowNone: '看完啦！',
+    wowwie: '哇哦哦哦！', wowUnder: '没超预算，真棒！', wowOver: '哎呀！稍微超出预算了一点。', wowWay: '超出预算好多呀！', wowNone: '看完啦！',
     visitNoGoal: (m, s) => `${m}你一共花了 ${s}。`,
     visitAsk: (m, g) => `${m}要继续用 ${g} 的预算吗？`, changeIt: '修改一下', saveBudget: '保存预算', notNow: '先不用',
     visitAskNew: m => `要不要给${m}设定一个预算？`,
@@ -1386,7 +1384,7 @@ function splash(force) {
 }
 let langAsked = false;
 /* ---------- Berry's monthly visit: the first time Bloom opens in a new month ---------- */
-let visitShown = false, visitAfter = '', vFace = '', vTimers = [];
+let visitShown = false, visitAfter = '', vFace = '', vLine = '', vTimers = [];
 const later = (ms, f) => vTimers.push(setTimeout(f, ms));
 // Cutscene: tap past his hello; he asks to look at last month, waits, conjures his notebook and glasses,
 // reads for 5 seconds, puts them away quickly and reacts with wide eyes
@@ -1407,7 +1405,13 @@ $('splash').addEventListener('click', e => {
         sp.classList.remove('read', 'stash');
         if (vFace) sp.classList.add(...vFace.split(' '));
         blip(vFace === 'wow2' || vFace.includes('ohh') ? 'shock' : 'cheer');
+        $('vWow').textContent = L('wowwie');               // just "Wowwwie!" first
+        for (const id of ['vRecap', 'vAsk', 'vBtns']) $(id).classList.add('hide');
         $('v3').classList.add('hide'); $('v4').classList.remove('hide');
+        later(4000, () => {                                // then what it means, and the budget question
+          $('vWow').textContent = vLine; blip('pop');
+          for (const id of ['vRecap', 'vAsk', 'vBtns']) $(id).classList.remove('hide');
+        });
       });
     });
   });
@@ -1447,7 +1451,7 @@ function visit() {
   const face = !S.goal ? '' : t > S.goal * 1.5 ? 'wow2' : t > S.goal ? 'wow1 ohh' : 'wow1';
   vFace = face;
   $('vLets').textContent = L('vLets', lm);
-  $('vWow').textContent = L(!S.goal ? 'wowNone' : face === 'wow2' ? 'wowWay' : face === 'wow1 ohh' ? 'wowOver' : 'wowUnder');
+  vLine = L(!S.goal ? 'wowNone' : face === 'wow2' ? 'wowWay' : face === 'wow1 ohh' ? 'wowOver' : 'wowUnder');
   for (const id of ['v2', 'v3', 'v4']) $(id).classList.add('hide');
   $('v1').classList.remove('hide');
   vTimers.forEach(clearTimeout); vTimers = [];
