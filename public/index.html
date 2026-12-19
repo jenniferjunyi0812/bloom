@@ -221,7 +221,7 @@ body.dev .app{margin-top:38px}
 .tapme b{color:#101418;font-size:22px}
 .splash.wait .tapme{display:block}
 .splash.out{pointer-events:none}
-.eyesW1,.eyesW2,.mouthO,.glasses,.notebook{display:none}
+.shockL,.eyesW1,.eyesW2,.mouthO,.glasses,.notebook{display:none}
 .splash.read .glasses,.splash.read .notebook{display:inline}
 .glasses,.notebook,.spk{transform-box:fill-box;transform-origin:center}
 .spk{display:none;opacity:0}
@@ -241,6 +241,8 @@ body.dev .app{margin-top:38px}
 .hdots b{animation:blink 1.2s infinite}.hdots b:nth-child(2){animation-delay:.2s}.hdots b:nth-child(3){animation-delay:.4s}
 #stVisit>*:not(.hide),#v4>*:not(.hide){animation:up .4s both cubic-bezier(.2,.8,.2,1)}
 .splash.wow1 .eyesN,.splash.wow2 .eyesN,.splash.wow2 .mouthN{display:none}
+.splash.wow1 .shockL,.splash.wow2 .shockL{display:inline;transform-box:view-box;animation:shockpop .35s both cubic-bezier(.3,1.6,.5,1)}
+@keyframes shockpop{from{opacity:0;transform:scale(.6)}}
 .splash.wow1 .eyesW1,.splash.wow2 .eyesW2,.splash.wow2 .mouthO{display:inline}
 .splash .sky{position:relative;width:min(260px,64vw);aspect-ratio:300/220;flex:none}
 .splash .sky svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -315,6 +317,7 @@ body.dev .app{margin-top:38px}
       <path d="M-60 -33 Q -55 -38 -48 -36" stroke="#101418" stroke-width="3" fill="none" stroke-linecap="round"/></g>
       <path class="mouthN" d="M-41 14 L -38 18 L -35 14" stroke="#101418" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
       <ellipse class="mouthO" cx="-39" cy="20" rx="3.8" ry="4.8" fill="#101418"/>
+      <g class="shockL" stroke="#101418" stroke-width="3" stroke-linecap="round"><path d="M-80 -50 L -90 -62"/><path d="M-92 -36 L -106 -42"/><path d="M-72 -60 L -76 -76"/></g>
       <g class="glasses" fill="none" stroke="#e03131" stroke-width="3.2" stroke-linecap="round">
         <circle cx="-34" cy="-9" r="10" fill="#ffffff55"/><circle cx="-54" cy="-7" r="8.5" fill="#ffffff55"/>
         <path d="M-45.5 -9 Q -44 -12 -44 -9"/><path d="M-24 -10 L -6 -14"/>
@@ -1410,6 +1413,7 @@ $('splash').addEventListener('click', e => {
         $('v3').classList.add('hide'); $('v4').classList.remove('hide');
         later(4000, () => {                                // then what it means, and the budget question
           $('vWow').textContent = vLine; blip('pop');
+          sp.classList.remove('wow1', 'wow2', 'ohh');        // back to his normal face
           for (const id of ['vRecap', 'vAsk', 'vBtns']) $(id).classList.remove('hide');
         });
       });
