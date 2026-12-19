@@ -1411,7 +1411,28 @@ $('splash').addEventListener('click', e => {
         $('vWow').textContent = L('wowwie');               // just "Wowwwie!" first
         for (const id of ['vRecap', 'vAsk', 'vBtns']) $(id).classList.add('hide');
         $('v3').classList.add('hide'); $('v4').classList.remove('hide');
+        // He hops, bouncy, to where he'll sit once the rest of his speech shows, so nothing jumps later
+        const sky = sp.querySelector('.sky'), rest = ['vRecap', 'vAsk', 'vBtns'];
+        const y1 = sky.getBoundingClientRect().top;
+        const was = $('vWow').textContent; $('vWow').textContent = vLine;
+        rest.forEach(id => $(id).classList.remove('hide'));
+        const y2 = sky.getBoundingClientRect().top;
+        rest.forEach(id => $(id).classList.add('hide')); $('vWow').textContent = was;
+        const dy = y2 - y1;
+        let hop = null;
+        if (Math.abs(dy) > 2 && sky.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          hop = sky.animate([
+            { transform: 'translateY(0)' },
+            { transform: `translateY(${dy * .35 - 26}px)`, offset: .25 },
+            { transform: `translateY(${dy * .6}px)`, offset: .45 },
+            { transform: `translateY(${dy * .8 - 16}px)`, offset: .65 },
+            { transform: `translateY(${dy}px)`, offset: .82 },
+            { transform: `translateY(${dy - 5}px)`, offset: .91 },
+            { transform: `translateY(${dy}px)` }
+          ], { duration: 1500, delay: 600, easing: 'ease-in-out', fill: 'forwards' });
+        }
         later(4000, () => {                                // then what it means, and the budget question
+          if (hop) hop.cancel();                           // he's already there, so the layout takes over seamlessly
           $('vWow').textContent = vLine; blip('pop');
           sp.classList.remove('wow1', 'wow2', 'ohh');        // back to his normal face
           for (const id of ['vRecap', 'vAsk', 'vBtns']) $(id).classList.remove('hide');
