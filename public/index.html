@@ -221,7 +221,16 @@ body.dev .app{margin-top:38px}
 .tapme b{color:#101418;font-size:22px}
 .splash.wait .tapme{display:block}
 .splash.out{pointer-events:none}
-.eyesW1,.eyesW2,.mouthO{display:none}
+.eyesW1,.eyesW2,.mouthO,.glasses,.notebook{display:none}
+.splash.read .glasses,.splash.read .notebook{display:inline}
+.glasses,.notebook{transform-box:fill-box;transform-origin:center;animation:popin .5s both cubic-bezier(.3,1.6,.5,1)}
+.notebook{animation:popin .5s .5s both cubic-bezier(.3,1.6,.5,1),peek 1.4s 1s ease-in-out infinite}
+@keyframes popin{from{transform:scale(0) rotate(-20deg);opacity:0}}
+@keyframes peek{50%{transform:translateY(-3px) rotate(-3deg)}}
+.tapnext{font-size:14px!important;font-weight:700;color:#8a7d4f!important;margin:6px 0 0!important;animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.hdots b{animation:blink 1.2s infinite}.hdots b:nth-child(2){animation-delay:.2s}.hdots b:nth-child(3){animation-delay:.4s}
+#stVisit>*:not(.hide){animation:up .4s both cubic-bezier(.2,.8,.2,1)}
 .splash.wow1 .eyesN,.splash.wow2 .eyesN,.splash.wow2 .mouthN{display:none}
 .splash.wow1 .eyesW1,.splash.wow2 .eyesW2,.splash.wow2 .mouthO{display:inline}
 .splash .sky{position:relative;width:min(260px,64vw);aspect-ratio:300/220;flex:none}
@@ -299,6 +308,18 @@ body.dev .app{margin-top:38px}
       <ellipse cx="-24" cy="12" rx="7" ry="4.5" fill="#ff9fb8"/>
       <path class="mouthN" d="M-41 14 L -38 18 L -35 14" stroke="#101418" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
       <ellipse class="mouthO" cx="-38" cy="17" rx="3.6" ry="4.4" fill="#101418"/>
+      <g class="glasses" fill="none" stroke="#e03131" stroke-width="3.2" stroke-linecap="round">
+        <circle cx="-34" cy="-9" r="10" fill="#ffffff55"/><circle cx="-54" cy="-7" r="8.5" fill="#ffffff55"/>
+        <path d="M-45.5 -9 Q -44 -12 -44 -9"/><path d="M-24 -10 L -6 -14"/>
+      </g>
+      <g class="notebook">
+        <g transform="rotate(-12 -78 28)">
+          <rect x="-98" y="8" width="38" height="44" rx="4" fill="#5b4bdb"/>
+          <rect x="-94" y="11" width="31" height="38" rx="2" fill="#fff"/>
+          <path d="M-90 20 H -68 M-90 27 H -70 M-90 34 H -72 M-90 41 H -76" stroke="#b7bfc8" stroke-width="2" stroke-linecap="round"/>
+          <path class="pen" d="M-90 20 H -68" stroke="#e03131" stroke-width="2.2" stroke-linecap="round"/>
+        </g>
+      </g>
     </g>
   </g></g>
 </svg></div>
@@ -329,13 +350,18 @@ body.dev .app{margin-top:38px}
       <button class="skip" type="button" id="spGoalSkip" data-snd="back" data-i18n="skipNow">Skip for now</button>
     </form>
     <form id="stVisit" class="hide" novalidate>
-      <h1 id="vHi">Hi, long time no see!</h1>
+      <div id="v1"><h1 id="vHi">Hi, long time no see!</h1><p class="tapnext" data-i18n="tapNext">Tap to continue</p></div>
+      <div id="v2" class="hide"><h1 id="vLets"></h1><p class="tapnext" data-i18n="tapNext">Tap to continue</p></div>
+      <div id="v3" class="hide"><h1><span data-i18n="vHmm">Hmm</span><span class="hdots"><b>.</b><b>.</b><b>.</b></span></h1><p data-i18n="vRead">Let me check my notes…</p></div>
+      <div id="v4" class="hide">
+      <h1 id="vWow"></h1>
       <p id="vRecap"></p>
       <p id="vAsk"></p>
       <div class="goalin"><span class="cur" id="vSym">$</span><input id="vGoal" type="text" inputmode="decimal" placeholder="1,500" autocomplete="off" aria-label="Monthly spending budget"></div>
       <div class="err" id="vErr" role="alert"></div>
       <button class="btn" type="submit" id="vSave">Change budget</button>
       <button class="skip" type="button" id="vKeep" data-snd="back">Keep it</button>
+      </div>
     </form>
     <div id="st3" class="hide">
       <h1 id="spBye">Okay, let's get into it!</h1>
@@ -575,9 +601,11 @@ const T = {
     nameErr: 'Berry would love to know your name!',
     goalHi: n => 'Nice to meet you, ' + n + '!',
     visitHi: n => n ? `Hi ${n}, long time no see!` : 'Hi, long time no see!',
-    visitUnder: (m, s, g) => `Congrats! You stayed under budget in ${m}, spending ${s} of your ${g}. 🎉`,
+    visitUnder: (m, s, g) => `You stayed under budget in ${m}, spending ${s} of your ${g}. 🎉`,
     visitOver: (m, s, g) => `I see we went a bit over budget in ${m}. You spent ${s} of your ${g}. That's okay!`,
-    visitWay: (m, s, g) => `Wowie, you went over by quite a lot in ${m}! You spent ${s} of your ${g}.`,
+    visitWay: (m, s, g) => `You went over by quite a lot in ${m}! You spent ${s} of your ${g}.`,
+    vLets: m => `Let's see how you did in ${m}, shall we?`, vHmm: 'Hmm', vRead: 'Let me check my notes…', tapNext: 'Tap to continue',
+    wowUnder: 'Yay, congrats!', wowOver: 'Oopsie!', wowWay: 'Wowie!', wowNone: 'Here we go!',
     visitNoGoal: (m, s) => `You spent ${s} in ${m}.`,
     visitAsk: m => `Would you like to change your budget for ${m}?`,
     visitAskNew: m => `Would you like to set a budget for ${m}?`,
@@ -648,9 +676,11 @@ const T = {
     nameErr: '贝里很想知道你的名字！',
     goalHi: n => '很高兴认识你，' + n + '！',
     visitHi: n => n ? `${n}，好久不见！` : '好久不见！',
-    visitUnder: (m, s, g) => `恭喜！${m}你没超预算，花了 ${s}，预算是 ${g}。🎉`,
+    visitUnder: (m, s, g) => `${m}你没超预算，花了 ${s}，预算是 ${g}。🎉`,
     visitOver: (m, s, g) => `看来${m}稍微超出预算了一点：花了 ${s}，预算是 ${g}。没关系！`,
-    visitWay: (m, s, g) => `哇，${m}超出预算好多呀！花了 ${s}，预算是 ${g}。`,
+    visitWay: (m, s, g) => `${m}超出预算好多呀！花了 ${s}，预算是 ${g}。`,
+    vLets: m => `我们来看看你${m}做得怎么样，好吗？`, vHmm: '嗯', vRead: '让我翻翻我的小本子…', tapNext: '点一下继续',
+    wowUnder: '耶，恭喜你！', wowOver: '哎呀！', wowWay: '哇哦！', wowNone: '看好啦！',
     visitNoGoal: (m, s) => `${m}你一共花了 ${s}。`,
     visitAsk: m => `要不要修改${m}的预算？`,
     visitAskNew: m => `要不要给${m}设定一个预算？`,
@@ -1337,7 +1367,23 @@ function splash(force) {
 }
 let langAsked = false;
 /* ---------- Berry's monthly visit: the first time Bloom opens in a new month ---------- */
-let visitShown = false, visitAfter = '';
+let visitShown = false, visitAfter = '', vFace = '', vTimer = 0;
+// Cutscene: tap through his first two lines, then he reads his notebook for a few seconds and reacts
+$('splash').addEventListener('click', e => {
+  const sp = $('splash');
+  if ($('stVisit').classList.contains('hide') || sp.classList.contains('wait') || sp.classList.contains('arriving') || sp.classList.contains('out')) return;
+  if (e.target.closest('input,button')) return;
+  if (!$('v1').classList.contains('hide')) { $('v1').classList.add('hide'); $('v2').classList.remove('hide'); }
+  else if (!$('v2').classList.contains('hide')) {
+    $('v2').classList.add('hide'); $('v3').classList.remove('hide');
+    sp.classList.add('read');                         // red glasses on, notebook out
+    vTimer = setTimeout(() => {
+      sp.classList.remove('read');
+      if (vFace) sp.classList.add(vFace);             // eyes wide when it went over
+      $('v3').classList.add('hide'); $('v4').classList.remove('hide');
+    }, 5000);
+  }
+});
 function maybeVisit() {
   const sp = $('splash');
   if (!S.named || visitShown || !sp.classList.contains('hide')) return;
@@ -1361,7 +1407,13 @@ function visit() {
   $('vKeep').textContent = S.goal ? L('visitKeep', moneyRound(S.goal)) : L('skipNow');
   visitAfter = nm;
   const face = S.goal && t > S.goal ? (t > S.goal * 1.5 ? 'wow2' : 'wow1') : '';
-  sp.classList.remove('wow1', 'wow2');
+  vFace = face;
+  $('vLets').textContent = L('vLets', lm);
+  $('vWow').textContent = L(!S.goal ? 'wowNone' : face === 'wow2' ? 'wowWay' : face ? 'wowOver' : 'wowUnder');
+  for (const id of ['v2', 'v3', 'v4']) $(id).classList.add('hide');
+  $('v1').classList.remove('hide');
+  clearTimeout(vTimer);
+  sp.classList.remove('wow1', 'wow2', 'read');
   for (const id of ['st1', 'stLang', 'st2', 'stGoal', 'st3']) $(id).classList.add('hide');
   $('stVisit').classList.remove('hide');
   sp.dataset.replay = 1; sp.classList.remove('out');
@@ -1374,11 +1426,11 @@ function visit() {
     buzz(4.2);
     const d = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 4300;
     setTimeout(rise, d);
-    if (face) setTimeout(() => sp.classList.add(face), d + 900);   // his eyes go wide as he reads last month's total
   });
 }
 function endVisit() {
-  $('splash').classList.remove('wow1', 'wow2');
+  clearTimeout(vTimer);
+  $('splash').classList.remove('wow1', 'wow2', 'read');
   $('vGoal').blur();
   $('spBye').textContent = L('visitBye', visitAfter);
   $('stVisit').classList.add('hide'); $('st3').classList.remove('hide');
