@@ -214,6 +214,7 @@ body.dev .app{margin-top:38px}
 .splash{position:fixed;inset:0;z-index:20;background:#fff6cf;overflow-y:auto;color:#101418;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(env(safe-area-inset-top) + 24px) 28px calc(env(safe-area-inset-bottom) + 24px);transition:opacity 1s ease,transform 1s ease}
 .whiteout{position:fixed;inset:0;background:#fff;z-index:25;opacity:0;pointer-events:none;transition:opacity 1.3s ease}
 .whiteout.on{opacity:1;pointer-events:auto}
+.whiteout.slow{transition-duration:1.8s}
 .splash.wait{cursor:pointer}
 .splash.here .flyin:not(.flyout){animation:none}
 .splash.wait .flyin{animation:none;opacity:0}
@@ -1374,12 +1375,13 @@ function closeSplash(after) {
   const sp = $('splash'); if (!sp || sp.classList.contains('out')) return;
   sp.classList.add('out');
   const w = $('whiteout'), slow = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  w.classList.add('on');                       // fade the intro out to white
+  w.classList.add('slow', 'on');                       // fade the intro out to white
   setTimeout(() => {
     sp.classList.add('hide'); render();
     if (after) after();                          // e.g. the walkthrough, set up under the white so it's already there
-    w.classList.remove('on');                  // then fade the home screen in
-  }, slow ? 1500 : 0);
+    w.classList.remove('on');                    // then fade the home screen in
+    setTimeout(() => w.classList.remove('slow'), 1900);
+  }, slow ? 2000 : 0);
 }
 // Berry hovers in the middle, then floats up to make room for his speech bubble
 function rise() {
@@ -1398,10 +1400,14 @@ function splash(force, here) {
   if (force) { sp.dataset.replay = 1; sp.classList.remove('out'); $('st1').classList.remove('hide'); $('stLang').classList.add('hide'); $('st2').classList.add('hide'); $('st3').classList.add('hide'); $('stGoal').classList.add('hide'); $('stVisit').classList.add('hide'); document.querySelector('.flyin').classList.remove('flyout'); $('spName').value = S.name; }
   sp.classList.remove('hide', 'here');
   if (here) {                                      // replay: no tap needed, he flies in from the left as the scene fades in
-    const f = document.querySelector('.flyin'); f.style.animation = 'none'; void f.getBoundingClientRect(); f.style.animation = '';
+    const f = document.querySelector('.flyin'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    f.style.animation = 'none'; f.style.opacity = '0';
     sp.classList.remove('wait'); sp.classList.add('arriving');
-    buzz(4.2);
-    setTimeout(rise, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 4300);
+    setTimeout(() => {                             // wait for the white to clear, then he flies in
+      f.style.opacity = ''; f.style.animation = '';
+      buzz(4.2);
+      setTimeout(rise, reduce ? 0 : 4300);
+    }, reduce ? 0 : 1400);
     return;
   }
   sp.classList.add('wait');
