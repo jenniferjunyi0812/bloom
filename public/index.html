@@ -1356,7 +1356,7 @@ $('mFresh').onclick = () => {
   Object.keys(S.p).forEach(remove);
   S.name = ''; S.named = false; S.toured = false; S.seen = ''; S.goal = 0; S.lang = 'en'; S.subs = {}; saveLocal(); pushCur(); applyLang();
   S.month = thisMonth(); go('today');
-  viaWhite(() => splash(true, true));
+  viaWhite(() => splash(true));
 };
 
 // Opening the intro or the monthly visit from inside the app: fade to white, then fade the scene in
@@ -1585,7 +1585,7 @@ $('devExit').onclick = () => {
   for (const k in S.pendDel) pushDel(k);
   runSubs(); devUI(); render(); toast(L('devOffT'));
 };
-$('devIntro').onclick = () => { S.toured = false; saveLocal(); viaWhite(() => { S.month = thisMonth(); go('today'); splash(true, true); }); };   // replays on the test copy only
+$('devIntro').onclick = () => { S.toured = false; saveLocal(); viaWhite(() => { S.month = thisMonth(); go('today'); splash(true); }); };   // replays on the test copy only
 $('devDay').onclick = () => devMove(1);
 $('devMonth').onclick = () => { const n = NOW(); devMove(Math.round((new Date(n.getFullYear(), n.getMonth() + 1, 1) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5)); };
 $('devReset').onclick = () => { DEV.off = 0; saveDev(); runSubs(); devUI(); render(); };
