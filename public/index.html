@@ -548,7 +548,7 @@ const T = {
     tour0: () => `This is your <b>Today</b> tab. It shows what you've spent today and your <b>daily budget</b>, which changes as you spend so you stay on track.`,
     tour1: () => `<b>This month</b> shows your total in the circle, and a calendar where each day turns <b>green</b> if you stayed on budget, <b>orange</b> if you went over, or <b>red</b> if you went way over. Tap a day to see what you bought.`,
     subsH: 'Subscriptions', generalH: 'General', subNote: 'Bloom adds each one to your spending on its payment day.', perMonth: m => m + ' a month', addSub: 'Add subscription', newSub: 'New subscription', editSub: 'Edit subscription', subEg: 'e.g. Spotify, Gym, Phone plan', repeats: 'Repeats', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly', nextPay: 'Next payment', saveSub: 'Save subscription', delSub: 'Delete subscription', nextOn: d => 'next ' + d, subTag: 'Subscription', subNameErr: 'Give it a name first.', subHow: 'On each payment day, Bloom adds it to your spending for you.', subPrev: (n, m) => `On each payment day, Bloom adds <strong>${n}, ${m}</strong> to your spending for you.`, subAdded: m => 'Saved, and added ' + m + ' for today',
-    yourDays: 'Your days', streak: n => '🔥 ' + n + '-day streak', kUnder: 'Under budget', kOver: 'Over budget', kWay: '50%+ over', kNone: 'No spending', kSpent: 'Spent',
+    yourDays: 'Your days', streak: n => '🔥 ' + n + '-day streak', streakNoGoal: 'Set a goal to start a streak', kUnder: 'Under budget', kOver: 'Over budget', kWay: '50%+ over', kNone: 'No spending', kSpent: 'Spent',
     spentOn: d => 'Spent on ' + d, overBy: m => m + ' over', underB: 'On budget', noneDay: 'Nothing spent this day.',
     tour2: () => `<b>All months</b> has a graph, so you can see which months you spent more. Tap a bar to open that month.`,
     tourS: () => `<b>Settings</b> is where you change your currency, language, goal and sounds, download your purchases as a spreadsheet, or start over.`,
@@ -609,7 +609,7 @@ const T = {
     tour0: () => `这是<b>今天</b>页面。这里显示你今天花了多少，还有你的<b>每日预算</b>。它会随着你的消费变化，帮你不超支。`,
     tour1: () => `<b>本月</b>的圆环显示你的总花费，下面的日历里，没超预算的日子是<b>绿色</b>，超出预算是<b>橙色</b>，超出很多是<b>红色</b>。点一天就能看到那天买了什么。`,
     subsH: '订阅', generalH: '通用', subNote: '每到付款日，Bloom 会自动把它记进你的消费。', perMonth: m => '每月 ' + m, addSub: '添加订阅', newSub: '新订阅', editSub: '编辑订阅', subEg: '例如：Spotify、健身房、话费', repeats: '重复', weekly: '每周', monthly: '每月', yearly: '每年', nextPay: '下次付款', saveSub: '保存订阅', delSub: '删除订阅', nextOn: d => '下次 ' + d, subTag: '订阅', subNameErr: '先给它起个名字吧。', subHow: '每到付款日，Bloom 会自动把它记进你的消费。', subPrev: (n, m) => `每到付款日，Bloom 会自动记下 <strong>${n}，${m}</strong>。`, subAdded: m => '已保存，今天已记下 ' + m,
-    yourDays: '每一天', streak: n => '🔥 连续 ' + n + ' 天', kUnder: '没超预算', kOver: '超出预算', kWay: '超出 50% 以上', kNone: '没有消费', kSpent: '有消费',
+    yourDays: '每一天', streak: n => '🔥 连续 ' + n + ' 天', streakNoGoal: '设定目标就能开始连续记录', kUnder: '没超预算', kOver: '超出预算', kWay: '超出 50% 以上', kNone: '没有消费', kSpent: '有消费',
     spentOn: d => d + ' 花了', overBy: m => '超出 ' + m, underB: '没超预算', noneDay: '这一天没有消费。',
     tour2: () => `<b>所有月份</b>有一个图表，让你看出哪个月花得比较多。点一根柱子就能打开那个月。`,
     tourS: () => `在<b>设置</b>里可以修改货币、语言、目标和音效，下载消费表格，或者重新开始。`,
@@ -784,6 +784,18 @@ function dayLvl(d, tgt) {
   if (!tgt) return 's';
   return t > tgt * 1.5 ? 'r' : t > tgt ? 'o' : 'g';
 }
+// days in a row at or under the daily budget (no-spend days count), back to the first day you used Bloom
+function streak() {
+  const ds = Object.values(S.p).map(p => p.date).sort(), start = ds[0] && ds[0] < today() ? ds[0] : today();
+  const now = new Date(); let n = 0;
+  for (let i = 0; i < 1000; i++) {
+    const d = ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i));
+    if (d < start) break;
+    if (dayT(d) > dayTarget(d.slice(0, 7))) { if (i === 0) continue; break; }  // over today only breaks it tomorrow
+    n++;
+  }
+  return n;
+}
 function renderCal(m) {
   const [y, mo] = m.split('-').map(Number), n = dim(m), first = new Date(y, mo - 1, 1).getDay(), tgt = dayTarget(m), td = today();
   $('hWk').innerHTML = [...Array(7)].map((_, i) => `<span>${esc(new Date(2023, 0, 1 + i).toLocaleDateString(LOC(), { weekday: 'narrow' }))}</span>`).join('');
@@ -796,8 +808,7 @@ function renderCal(m) {
   const k = (c, t) => `<span><i style="background:${c}"></i>${esc(L(t))}</span>`;
   $('hKey').innerHTML = tgt ? k('#1f9d55', 'kUnder') + k('#f08c00', 'kOver') + k('#e03131', 'kWay') + k('#c9eed8', 'kNone')
                             : k('#ffd84a', 'kSpent') + k('#c9eed8', 'kNone');
-  let st = 0;
-  if (tgt && m === thisMonth()) for (let d = new Date().getDate() - 1; d >= 1 && dayT(m + '-' + pad(d)) <= tgt; d--) st++;
+  const st = m === thisMonth() && S.goal ? streak() : 0;
   $('hStreak').textContent = st >= 2 ? L('streak', st) : '';
 }
 
