@@ -208,6 +208,8 @@ button.cd:active{transform:scale(.92)}
 .devbar button{border:0;border-radius:999px;background:#fff;color:#5b4bdb;font-weight:800;font-size:13px;padding:5px 12px;min-height:0}
 body.dev .app{margin-top:38px}
 #devTools .srow .lnk+.lnk{margin-left:4px}
+.rng{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-top:1px}
+.mon .r span small{display:block;font-size:12px;font-weight:600;color:var(--sub);margin-top:1px}
 .gset{background:none;border-top:1px solid var(--line);border-radius:0;padding:12px 0 6px;margin:0}
 .hi{font-size:15px;font-weight:700;color:var(--sub);margin:0 0 -2px}
 /* welcome screen */
@@ -263,6 +265,8 @@ body.dev .app{margin-top:38px}
 .goalin .cur{font-size:24px;font-weight:800;color:#8a949e;flex:none}
 .goalin input{border:0!important;height:auto!important;margin:0!important;padding:0!important;font-size:26px!important;font-weight:800!important;text-align:left!important;flex:1;outline:0}
 .goalin input::placeholder{color:#c3c9d0}
+.goalin select{flex:1;border:0;background:none;font:inherit;font-size:24px;font-weight:800;color:#101418;height:100%;outline:0;-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center}
+#mStart{max-width:120px}
 .langs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bubble .langs .btn{font-size:18px}
 .skip{border:0;background:none;color:#4d4426;font-size:15px;font-weight:600;min-height:44px;width:100%}
@@ -357,8 +361,15 @@ body.dev .app{margin-top:38px}
       <div class="err" id="spErr" role="alert"></div>
       <button class="btn" type="submit" data-i18n="thatsMe">That's me!</button>
     </form>
+    <form id="stStart" class="hide" novalidate>
+      <h1 id="spStartHi">Nice to meet you!</h1>
+      <p data-i18n="askStart">What day should your month start? Most people pick the 1st, or the day their credit card resets.</p>
+      <div class="goalin"><select id="spStart" aria-label="Month starts on"></select></div>
+      <div class="err"></div>
+      <button class="btn" type="submit" data-i18n="next">Next</button>
+    </form>
     <form id="stGoal" class="hide" novalidate>
-      <h1 id="spGoalHi">Nice to meet you!</h1>
+      <h1 id="spGoalHi" data-i18n="gotIt">Got it!</h1>
       <p data-i18n="askGoal">What's your spending budget for this month? I'll help you stay under it.</p>
       <div class="goalin"><span class="cur">$</span><input id="spGoal" type="text" inputmode="decimal" placeholder="1,500" autocomplete="off" aria-label="Monthly spending budget"></div>
       <div class="err" id="spGoalErr" role="alert"></div>
@@ -424,7 +435,7 @@ body.dev .app{margin-top:38px}
       <div class="row"><span id="hCount">0 purchases</span><span id="hCmp"></span></div>
     </div>
     <div class="cal" id="hCal">
-      <div class="calTop"><b data-i18n="yourDays">Your days</b><span id="hStreak"></span></div>
+      <div class="calTop"><b><span data-i18n="yourDays">Your days</span><small id="hRange" class="rng"></small></b><span id="hStreak"></span></div>
       <div class="calWk" id="hWk"></div>
       <div class="calGrid" id="hGrid"></div>
       <div class="calKey" id="hKey"></div>
@@ -532,6 +543,7 @@ body.dev .app{margin-top:38px}
         <div class="grow"><div class="goalin"><span class="cur" id="gSym">$</span><input id="gInput" type="text" inputmode="decimal" placeholder="1,500" autocomplete="off"></div><button class="gsave" type="submit" data-i18n="save">Save</button></div>
         <div class="gfoot"><button class="gbtn" type="button" id="gCancel" data-snd="back" data-i18n="cancel">Cancel</button><button class="gbtn" type="button" id="gRemove" data-snd="back" data-i18n="removeGoal">Remove budget</button></div>
       </form>
+      <label class="srow"><span data-i18n="mstartL">Month starts on</span><select id="mStart"></select></label>
       <div class="srow"><span data-i18n="soundsL">Click sounds</span><button class="lnk" id="mSound">On</button></div>
     </div>
     <h2 data-i18n="dataH">Your data</h2>
@@ -586,20 +598,26 @@ let DEV = null; try { DEV = JSON.parse(localStorage.getItem(DEVK) || 'null'); } 
 const NOW = () => { const d = new Date(); if (DEV && DEV.off) d.setDate(d.getDate() + DEV.off); return d; };
 const today = () => ymd(NOW());
 const yesterday = () => { const d = NOW(); d.setDate(d.getDate() - 1); return ymd(d); };
-const thisMonth = () => today().slice(0, 7);
+// A "month" is a budget period that starts on S.mstart (1–31; shorter months start on their last day).
+// Its key is the YYYY-MM of the calendar month it starts in.
+const mStartDay = (y, mo) => Math.min(S.mstart || 1, new Date(y, mo, 0).getDate());
+const periodOf = ds => { const [y, mo, d] = ds.split('-').map(Number); if (d >= mStartDay(y, mo)) return ds.slice(0, 7); const p = new Date(y, mo - 2, 1); return p.getFullYear() + '-' + pad(p.getMonth() + 1); };
+const pStart = m => { const [y, mo] = m.split('-').map(Number); return new Date(y, mo - 1, mStartDay(y, mo)); };
+const pEnd = m => { const [y, mo] = m.split('-').map(Number), ny = mo === 12 ? y + 1 : y, nm = mo === 12 ? 1 : mo + 1; return new Date(ny, nm - 1, mStartDay(ny, nm) - 1); };
+const thisMonth = () => periodOf(today());
 const newId = () => 'p-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const CURS = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'CNY', 'HKD', 'TWD', 'SGD', 'JPY', 'KRW', 'INR', 'MXN', 'CHF', 'NZD'];
 const KEY = 'purchaseTracker.v1';
 
 // p: purchases by id; pend/pendDel: changes not yet in the account copy
-const S = { seen: '', subs: {}, sub: null, day: '', lang: 'en', goal: 0, sound: true, toured: false, back: 'today', p: {}, cur: 'CAD', curSet: false, name: '', named: false, pend: {}, pendDel: {}, view: 'today', month: thisMonth(), edit: null };
+const S = { seen: '', subs: {}, sub: null, day: '', lang: 'en', goal: 0, sound: true, toured: false, back: 'today', p: {}, cur: 'CAD', curSet: false, name: '', named: false, pend: {}, pendDel: {}, view: 'today', month: today().slice(0, 7), edit: null, mstart: 1 };
 let col = null, setRef = null, live = false;
 
 function loadLocal() {
-  try { const d = JSON.parse(localStorage.getItem(DEV ? DEVDATA : KEY) || 'null'); if (d) { S.p = d.p || {}; if (d.curSet && d.cur) { S.cur = d.cur; S.curSet = true; } S.name = d.name || ''; S.named = !!d.named; S.sound = d.sound !== false; S.goal = +d.goal || 0; if (d.lang === 'zh' || d.lang === 'en') S.lang = d.lang; if (d.subs && typeof d.subs === 'object') S.subs = d.subs; S.toured = !!d.toured; if (typeof d.seen === 'string') S.seen = d.seen; S.pend = d.pend || {}; S.pendDel = d.pendDel || {}; } } catch (e) {}
+  try { const d = JSON.parse(localStorage.getItem(DEV ? DEVDATA : KEY) || 'null'); if (d) { S.p = d.p || {}; if (d.curSet && d.cur) { S.cur = d.cur; S.curSet = true; } S.name = d.name || ''; S.named = !!d.named; S.sound = d.sound !== false; S.goal = +d.goal || 0; if (d.lang === 'zh' || d.lang === 'en') S.lang = d.lang; if (d.subs && typeof d.subs === 'object') S.subs = d.subs; S.toured = !!d.toured; if (+d.mstart >= 1 && +d.mstart <= 31) S.mstart = +d.mstart; if (typeof d.seen === 'string') S.seen = d.seen; S.pend = d.pend || {}; S.pendDel = d.pendDel || {}; } } catch (e) {}
 }
 const S0 = JSON.stringify(S);
-function saveLocal() { try { localStorage.setItem(DEV ? DEVDATA : KEY, JSON.stringify({ p: S.p, cur: S.cur, curSet: S.curSet, name: S.name, named: S.named, sound: S.sound, toured: S.toured, seen: S.seen, goal: S.goal, lang: S.lang, subs: S.subs, pend: S.pend, pendDel: S.pendDel })); } catch (e) {} }
+function saveLocal() { try { localStorage.setItem(DEV ? DEVDATA : KEY, JSON.stringify({ p: S.p, cur: S.cur, curSet: S.curSet, name: S.name, named: S.named, sound: S.sound, toured: S.toured, seen: S.seen, mstart: S.mstart, goal: S.goal, lang: S.lang, subs: S.subs, pend: S.pend, pendDel: S.pendDel })); } catch (e) {} }
 
 let nf, nfCur;
 function money(n) {
@@ -620,11 +638,12 @@ const T = {
     askName: "What's your name?", yourName: 'Your name', thatsMe: "That's me!",
     nameErr: 'Berry would love to know your name!',
     goalHi: n => 'Nice to meet you, ' + n + '!',
+    askStart: 'What day should your month start? Most people pick the 1st, or the day their credit card resets.', gotIt: 'Got it!', mstartL: 'Month starts on', startSet: d => 'Your month now starts on the ' + d,
     visitHi: n => n ? `Hi ${n}, long time no see!` : 'Hi, long time no see!',
     visitUnder: (m, s, g) => `You spent ${s} of your ${g} in ${m}. 🎉`,
     visitOver: (m, s, g) => `You spent ${s} of your ${g} in ${m}. That's okay!`,
     visitWay: (m, s, g) => `You spent ${s} of your ${g} in ${m}.`,
-    vLets: m => `Let's see how you did in ${m}, shall we?`, vHmm: 'Hmm', vRead: 'Let me check my notes…', tapNext: 'Tap to continue',
+    vLets: m => `Let's see how well you did last month!`, vHmm: 'Hmm', vRead: 'Let me check my notes…', tapNext: 'Tap to continue',
     wowwie: 'Wowwwie!', wowUnder: 'Good job staying under budget!', wowOver: 'Oopsie! We went a bit over budget.', wowWay: 'You went over by quite a lot!', wowNone: 'All done!',
     visitNoGoal: (m, s) => `You spent ${s} in ${m}.`,
     visitAsk: (m, g) => `Would you like to keep your ${g} budget for ${m}?`, changeIt: 'Change it', saveBudget: 'Save budget', notNow: 'Not now', changeTo: 'What would you like to change it to?', budgetTo: 'What would you like your budget to be?',
@@ -683,7 +702,7 @@ const T = {
     yourDays: 'Your days', streak: n => '🔥 ' + n + '-day streak', streakNoGoal: 'Set a budget to start a streak', kUnder: 'Under budget', kOver: 'Over budget', kWay: '50%+ over', kNone: 'No spending', kSpent: 'Spent',
     spentOn: d => 'Spent on ' + d, overBy: m => m + ' over', underB: 'On budget', noneDay: 'Nothing spent this day.',
     tour2: () => `<b>All months</b> graphs each month of the year against your budget.|It also shows your highest and lowest months.|Use the <b>‹ ›</b> arrows to see other years, and tap a bar to open that month.`,
-    tourS: () => `<b>Settings</b> is where you add <b>subscriptions</b>. Bloom logs them for you on each payment day.|You can also change your currency, language, budget and sounds, or download your purchases as a spreadsheet.`,
+    tourS: () => `<b>Settings</b> is where you add <b>subscriptions</b>. Bloom logs them for you on each payment day.|You can also change your currency, language, budget, the day your month starts and sounds, or download your purchases as a spreadsheet.`,
     tourV: () => `One more thing: I'll pop by at the start of every month to see how you did.|You can change your budget then, or anytime in <b>Settings</b>.`,
     tour3: () => `Bought something? Tap the yellow <b>+</b> and type the price. The name is optional!`,
     tour4: n => `That's everything${n ? ', ' + n : ''}! Let's make your finances <b>bloom</b>!`
@@ -696,11 +715,12 @@ const T = {
     askName: '你叫什么名字？', yourName: '你的名字', thatsMe: '就是我！',
     nameErr: '贝里很想知道你的名字！',
     goalHi: n => '很高兴认识你，' + n + '！',
+    askStart: '你的每个月从几号开始？一般是 1 号，也可以选信用卡账单重置的那天。', gotIt: '好的！', mstartL: '每月开始日', startSet: d => '每个月现在从 ' + d + '开始',
     visitHi: n => n ? `${n}，好久不见！` : '好久不见！',
     visitUnder: (m, s, g) => `${m}你花了 ${s}，预算是 ${g}。🎉`,
     visitOver: (m, s, g) => `${m}你花了 ${s}，预算是 ${g}。没关系！`,
     visitWay: (m, s, g) => `${m}你花了 ${s}，预算是 ${g}。`,
-    vLets: m => `我们来看看你${m}做得怎么样，好吗？`, vHmm: '嗯', vRead: '让我翻翻我的小本子…', tapNext: '点一下继续',
+    vLets: m => `我们来看看你上个月做得怎么样吧！`, vHmm: '嗯', vRead: '让我翻翻我的小本子…', tapNext: '点一下继续',
     wowwie: '哇哦哦哦！', wowUnder: '没超预算，真棒！', wowOver: '哎呀！稍微超出预算了一点。', wowWay: '超出预算好多呀！', wowNone: '看完啦！',
     visitNoGoal: (m, s) => `${m}你一共花了 ${s}。`,
     visitAsk: (m, g) => `${m}要继续用 ${g} 的预算吗？`, changeIt: '修改一下', saveBudget: '保存预算', notNow: '先不用', changeTo: '你想改成多少？', budgetTo: '你想把预算定成多少？',
@@ -759,7 +779,7 @@ const T = {
     yourDays: '每一天', streak: n => '🔥 连续 ' + n + ' 天', streakNoGoal: '设定预算就能开始连续记录', kUnder: '没超预算', kOver: '超出预算', kWay: '超出 50% 以上', kNone: '没有消费', kSpent: '有消费',
     spentOn: d => d + ' 花了', overBy: m => '超出 ' + m, underB: '没超预算', noneDay: '这一天没有消费。',
     tour2: () => `<b>所有月份</b>用图表显示一年里每个月和预算的对比。|还会标出你花得最多和最少的月份。|用 <b>‹ ›</b> 查看其他年份，点一根柱子就能打开那个月。`,
-    tourS: () => `在<b>设置</b>里可以添加<b>订阅</b>，Bloom 会在每个付款日自动帮你记上。|你也可以修改货币、语言、预算和音效，或者下载消费表格。`,
+    tourS: () => `在<b>设置</b>里可以添加<b>订阅</b>，Bloom 会在每个付款日自动帮你记上。|你也可以修改货币、语言、预算、每月开始日和音效，或者下载消费表格。`,
     tourV: () => `还有一件事：每个月初我都会来看看你上个月做得怎么样。|到时候你可以修改预算，也可以随时在<b>设置</b>里修改。`,
     tour3: () => `买了东西？点黄色的 <b>+</b>，输入价格。名称可以不填！`,
     tour4: n => `就是这些啦${n ? '，' + n : ''}！让你的财务<b>开花</b>吧！`
@@ -798,7 +818,7 @@ function remove(id) { delete S.p[id]; delete S.pend[id]; S.pendDel[id] = 1; save
 async function pushCur() {
   if (DEV) { saveLocal(); return; }
   if (!setRef) { S.pend.settings = 1; saveLocal(); return; }
-  try { await setRef.set({ cur: S.cur, curSet: S.curSet, name: S.name, named: S.named, sound: S.sound, toured: S.toured, seen: S.seen, goal: S.goal, lang: S.lang, subs: S.subs }); delete S.pend.settings; } catch (e) { S.pend.settings = 1; }
+  try { await setRef.set({ cur: S.cur, curSet: S.curSet, name: S.name, named: S.named, sound: S.sound, toured: S.toured, seen: S.seen, mstart: S.mstart, goal: S.goal, lang: S.lang, subs: S.subs }); delete S.pend.settings; } catch (e) { S.pend.settings = 1; }
   saveLocal();
 }
 
@@ -828,7 +848,7 @@ async function connect() {
     for (const k in S.pend) if (k !== 'settings' && S.p[k]) p[k] = S.p[k];
     for (const k in S.pendDel) delete p[k];
     S.p = p;
-    if (set && !S.pend.settings) { if (set.curSet && typeof set.cur === 'string') { S.cur = set.cur; S.curSet = true; } if (set.named) { S.name = typeof set.name === 'string' ? set.name : ''; S.named = true; } if (set.sound === false) S.sound = false; if (set.toured) S.toured = true; if (typeof set.seen === 'string' && set.seen > S.seen) S.seen = set.seen; if (typeof set.goal === 'number') S.goal = set.goal; if (set.subs && typeof set.subs === 'object') S.subs = set.subs;
+    if (set && !S.pend.settings) { if (set.curSet && typeof set.cur === 'string') { S.cur = set.cur; S.curSet = true; } if (set.named) { S.name = typeof set.name === 'string' ? set.name : ''; S.named = true; } if (set.sound === false) S.sound = false; if (set.toured) S.toured = true; if (+set.mstart >= 1 && +set.mstart <= 31) S.mstart = +set.mstart; if (typeof set.seen === 'string' && set.seen > S.seen) S.seen = set.seen; if (typeof set.goal === 'number') S.goal = set.goal; if (set.subs && typeof set.subs === 'object') S.subs = set.subs;
       if (set.lang === 'zh' || set.lang === 'en') { if (set.lang !== S.lang) { S.lang = set.lang; applyLang(); } } }
     if (!snap.metadata.fromCache) {
       live = true; clearTimeout(timer); syncNote('syncOk');
@@ -844,9 +864,11 @@ async function connect() {
 }
 
 /* ---------- helpers ---------- */
+const rangeLabel = m => [pStart(m), pEnd(m)].map(d => d.toLocaleDateString(LOC(), { month: 'short', day: 'numeric' })).join(' – ');
+const ordinal = n => S.lang === 'zh' ? n + ' 号' : n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const monthName = (m, withYear) => { const [y, mo] = m.split('-').map(Number); return new Date(y, mo - 1, 1).toLocaleDateString(LOC(), withYear ? { month: 'long', year: 'numeric' } : { month: 'long' }); };
 const shift = (m, n) => { const [y, mo] = m.split('-').map(Number); const d = new Date(y, mo - 1 + n, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); };
-const inMonth = m => Object.values(S.p).filter(p => p.date.startsWith(m)).sort((a, b) => b.date.localeCompare(a.date) || (b.ts || 0) - (a.ts || 0));
+const inMonth = m => Object.values(S.p).filter(p => periodOf(p.date) === m).sort((a, b) => b.date.localeCompare(a.date) || (b.ts || 0) - (a.ts || 0));
 const total = list => Math.round(list.reduce((s, p) => s + p.amt, 0) * 100) / 100;
 function dayName(s) {
   if (s === today()) return L('today'); if (s === yesterday()) return L('yesterday');
@@ -865,7 +887,7 @@ function setBar(id, r) {
   const i = b.querySelector('i'); i.style.width = Math.min(100, Math.max(2, r * 100)) + '%'; i.style.background = LV[lvl(r)][0];
 }
 const pill = r => `<span class="pill" style="background:${LV[lvl(r)][0]}">${L(LV[lvl(r)][1])}</span>`;
-function daysLeft() { const n = NOW(); return new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate() - n.getDate() + 1; }
+function daysLeft() { const n = NOW(), t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()); return Math.round((pEnd(thisMonth()) - t0) / 864e5) + 1; }
 
 /* ---------- screens ---------- */
 const itemRow = p => `<button class="item" data-id="${esc(p.id)}"><span class="${p.name ? '' : 'none'}">${esc(p.name || L('noName'))}${p.sub ? `<i class="tag">↻ ${esc(L('subTag'))}</i>` : ''}</span><b>${esc(money(p.amt))}</b></button>`;
@@ -877,7 +899,7 @@ function renderToday() {
   $('tDate').textContent = NOW().toLocaleDateString(LOC(), { weekday: 'long', month: 'short', day: 'numeric' });
   $('tTotal').textContent = money(t);
   $('tCount').textContent = L('nP', list.length);
-  const dom = NOW().getDate(), monthT = total(inMonth(thisMonth()));
+  const dom = dim(thisMonth()) - daysLeft() + 1, monthT = total(inMonth(thisMonth()));
   $('tRing').classList.toggle('hide', !S.goal); $('tTotal').classList.toggle('hide', !!S.goal);
   $('today').querySelector('.hero').classList.toggle('ringed', !!S.goal);
   if (S.goal) {
@@ -931,7 +953,7 @@ function renderHome() {
 }
 
 /* calendar: one square per day, coloured by how that day went */
-const dim = m => { const [y, mo] = m.split('-').map(Number); return new Date(y, mo, 0).getDate(); };
+const dim = m => Math.round((pEnd(m) - pStart(m)) / 864e5) + 1;   // days in this budget month
 const dayT = d => total(Object.values(S.p).filter(p => p.date === d));
 const dayTarget = m => S.goal ? S.goal / dim(m) : 0;
 function dayLvl(d, tgt) {
@@ -948,17 +970,18 @@ function streak() {
   for (let i = 0; i < 1000; i++) {
     const d = ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i));
     if (d < start) break;
-    if (dayT(d) > dayTarget(d.slice(0, 7))) { if (i === 0) continue; break; }  // over today only breaks it tomorrow
+    if (dayT(d) > dayTarget(periodOf(d))) { if (i === 0) continue; break; }  // over today only breaks it tomorrow
     n++;
   }
   return n;
 }
 function renderCal(m) {
-  const [y, mo] = m.split('-').map(Number), n = dim(m), first = new Date(y, mo - 1, 1).getDay(), tgt = dayTarget(m), td = today();
+  const st0 = pStart(m), n = dim(m), first = st0.getDay(), tgt = dayTarget(m), td = today();
+  $('hRange').textContent = (S.mstart || 1) > 1 ? rangeLabel(m) : '';
   $('hWk').innerHTML = [...Array(7)].map((_, i) => `<span>${esc(new Date(2023, 0, 1 + i).toLocaleDateString(LOC(), { weekday: 'narrow' }))}</span>`).join('');
   let h = '<span></span>'.repeat(first);
-  for (let d = 1; d <= n; d++) {
-    const ds = m + '-' + pad(d), lv = dayLvl(ds, tgt), fut = ds > td;
+  for (let i = 0; i < n; i++) {
+    const dt = new Date(st0.getFullYear(), st0.getMonth(), st0.getDate() + i), d = dt.getDate(), ds = ymd(dt), lv = dayLvl(ds, tgt), fut = ds > td;
     h += fut ? `<span class="cd">${d}</span>` : `<button class="cd ${lv}${ds === td ? ' t' : ''}" data-d="${ds}" aria-label="${esc(dayName(ds))}: ${esc(money(dayT(ds)))}">${d}</button>`;
   }
   $('hGrid').innerHTML = h;
@@ -970,7 +993,7 @@ function renderCal(m) {
 }
 
 function renderDay() {
-  const d = S.day, m = d.slice(0, 7), tgt = dayTarget(m), list = Object.values(S.p).filter(p => p.date === d).sort((a, b) => (b.ts || 0) - (a.ts || 0)), t = total(list);
+  const d = S.day, m = periodOf(d), tgt = dayTarget(m), list = Object.values(S.p).filter(p => p.date === d).sort((a, b) => (b.ts || 0) - (a.ts || 0)), t = total(list);
   const [y, mo, dd] = d.split('-').map(Number), dt = new Date(y, mo - 1, dd);
   $('dTitle').textContent = dt.toLocaleDateString(LOC(), { month: 'short', day: 'numeric' });
   $('dLabel').textContent = L('spentOn', dt.toLocaleDateString(LOC(), { weekday: 'long', month: 'short', day: 'numeric' }));
@@ -1044,7 +1067,7 @@ function renderMonths() {
   const lmax = Math.max(1, big);
   $('mList').innerHTML = list.length ? list.map(([m, t]) => {
     const c = m === now;
-    return `<button class="mon ${c ? 'cur' : ''}" data-m="${esc(m)}"><div class="r"><span>${esc(monthName(m, false))}${c ? L('soFar') : ''}</span><b>${esc(money(t))}</b></div><div class="bar"><i style="width:${Math.round(t / lmax * 100)}%;${S.goal && t ? 'background:' + LV[mLvl(t / S.goal)][0] : ''}"></i></div></button>`;
+    return `<button class="mon ${c ? 'cur' : ''}" data-m="${esc(m)}"><div class="r"><span>${esc(monthName(m, false))}${c ? L('soFar') : ''}${(S.mstart || 1) > 1 ? `<small>${esc(rangeLabel(m))}</small>` : ''}</span><b>${esc(money(t))}</b></div><div class="bar"><i style="width:${Math.round(t / lmax * 100)}%;${S.goal && t ? 'background:' + LV[mLvl(t / S.goal)][0] : ''}"></i></div></button>`;
   }).join('') : `<p class="foot">${esc(L('noYear'))}</p>`;
 }
 $('yPrev').onclick = () => { S.year--; renderMonths(); };
@@ -1132,6 +1155,7 @@ function renderSettings() {
   if (!CURS.includes(S.cur)) $('mCur').insertAdjacentHTML('afterbegin', `<option>${esc(S.cur)}</option>`);
   $('mCur').value = S.cur;
   soundLabel();
+  fillStart($('mStart'));
   $('mGoalT').textContent = S.goal ? L('monthlyGoal', money(S.goal)) : L('noGoal');
   $('mGoal').textContent = L(S.goal ? 'changeGoal' : 'setGoal');
 }
@@ -1139,7 +1163,7 @@ function renderSettings() {
 function renderAdd() {
   const raw = parseFloat(($('aAmt').value || '').replace(/,/g, '.').replace(/[^\d.]/g, ''));
   const amt = raw > 0 ? Math.round(raw * 100) / 100 : 0;
-  const date = $('aDate').value || today(), m = date.slice(0, 7);
+  const date = $('aDate').value || today(), m = periodOf(date);
   const base = total(inMonth(m).filter(p => p.id !== S.edit));
   $('aPrev').innerHTML = L('becomes', esc(monthName(m, m.slice(0, 4) !== thisMonth().slice(0, 4))), esc(money(base + amt)));
   const isT = date === today(), isY = date === yesterday();
@@ -1172,7 +1196,7 @@ function openAdd(p) {
   $('aSym').textContent = sym();
   $('aAmt').value = p ? String(p.amt) : '';
   $('aName').value = p ? (p.name || '') : '';
-  $('aDate').value = p ? p.date : S.view === 'day' ? S.day : (S.view !== 'home' || S.month === thisMonth() ? today() : S.month + '-01');
+  $('aDate').value = p ? p.date : S.view === 'day' ? S.day : (S.view !== 'home' || S.month === thisMonth() ? today() : ymd(pStart(S.month)));
   if (S.view !== 'add') S.back = S.view;
   $('aErr').textContent = '';
   go('add');
@@ -1197,7 +1221,7 @@ $('tList').addEventListener('click', e => { const b = e.target.closest('[data-id
 $('mChart').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { S.month = b.dataset.m; go('home'); } });
 $('hGrid').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) openDay(b.dataset.d); });
 $('dList').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b && S.p[b.dataset.id]) openAdd(S.p[b.dataset.id]); });
-$('dBack').onclick = () => { S.month = S.day.slice(0, 7); go('home'); };
+$('dBack').onclick = () => { S.month = periodOf(S.day); go('home'); };
 const stepDay = n => { const [y, m, d] = S.day.split('-').map(Number); S.day = ymd(new Date(y, m - 1, d + n)); render(); snap(); };
 $('dPrev').onclick = () => stepDay(-1);
 $('dNext').onclick = () => stepDay(1);
@@ -1227,7 +1251,7 @@ $('aForm').addEventListener('submit', e => {
   S.edit = null;
   if (S.back === 'today' && p.date !== today()) S.back = 'home';
   if (S.back === 'day') S.day = p.date;
-  if (S.back !== 'months') S.month = p.date.slice(0, 7);
+  if (S.back !== 'months') S.month = periodOf(p.date);
   go(S.back === 'months' || S.back === 'settings' ? 'home' : S.back);
   popTotal();
   toast(old ? L('saved') : L('added', money(p.amt)));
@@ -1356,7 +1380,7 @@ $('mFresh').onclick = () => {
   }
   delete b.dataset.armed; b.textContent = L('fresh');
   Object.keys(S.p).forEach(remove);
-  S.name = ''; S.named = false; S.toured = false; S.seen = ''; S.goal = 0; S.lang = 'en'; S.subs = {}; saveLocal(); pushCur(); applyLang();
+  S.name = ''; S.named = false; S.toured = false; S.seen = ''; S.mstart = 1; S.goal = 0; S.lang = 'en'; S.subs = {}; saveLocal(); pushCur(); applyLang();
   S.month = thisMonth(); go('today');
   viaWhite(() => splash(true));
 };
@@ -1399,7 +1423,7 @@ function splash(force, here) {
   if (S.named && !force) { if (!S.toured) setTimeout(startTour, 700); return; }  // intro only on the very first visit
   const sp = $('splash');
   langAsked = false;
-  if (force) { sp.dataset.replay = 1; sp.classList.remove('out'); $('st1').classList.remove('hide'); $('stLang').classList.add('hide'); $('st2').classList.add('hide'); $('st3').classList.add('hide'); $('stGoal').classList.add('hide'); $('stVisit').classList.add('hide'); document.querySelector('.flyin').classList.remove('flyout'); $('spName').value = S.name; }
+  if (force) { sp.dataset.replay = 1; sp.classList.remove('out'); $('st1').classList.remove('hide'); $('stLang').classList.add('hide'); $('st2').classList.add('hide'); $('st3').classList.add('hide'); $('stGoal').classList.add('hide'); $('stStart').classList.add('hide'); $('stVisit').classList.add('hide'); document.querySelector('.flyin').classList.remove('flyout'); $('spName').value = S.name; }
   sp.classList.remove('hide', 'here');
   if (here) {                                      // replay: no tap needed, he flies in from the left as the scene fades in
     const f = document.querySelector('.flyin'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1571,7 +1595,7 @@ function devMove(days) {
 $('mDev').onclick = () => {
   saveLocal();
   let real = null; try { real = localStorage.getItem(KEY); } catch (e) {}
-  DEV = { off: 0, real: real || JSON.stringify({ p: S.p, cur: S.cur, curSet: S.curSet, name: S.name, named: S.named, sound: S.sound, toured: S.toured, seen: S.seen, goal: S.goal, lang: S.lang, subs: S.subs, pend: S.pend, pendDel: S.pendDel }) };
+  DEV = { off: 0, real: real || JSON.stringify({ p: S.p, cur: S.cur, curSet: S.curSet, name: S.name, named: S.named, sound: S.sound, toured: S.toured, seen: S.seen, mstart: S.mstart, goal: S.goal, lang: S.lang, subs: S.subs, pend: S.pend, pendDel: S.pendDel }) };
   saveDev(); saveLocal();   // the test copy starts as a copy of her real data
   devUI(); render(); toast(L('devOnT'));
 };
@@ -1589,7 +1613,7 @@ $('devExit').onclick = () => {
 };
 $('devIntro').onclick = () => { S.toured = false; saveLocal(); viaWhite(() => { S.month = thisMonth(); go('today'); splash(true); }); };   // replays on the test copy only
 $('devDay').onclick = () => devMove(1);
-$('devMonth').onclick = () => { const n = NOW(); devMove(Math.round((new Date(n.getFullYear(), n.getMonth() + 1, 1) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5)); };
+$('devMonth').onclick = () => devMove(daysLeft());   // jump to the first day of the next budget month
 $('devReset').onclick = () => { DEV.off = 0; saveDev(); runSubs(); devUI(); render(); };
 $('spNext').onclick = () => {
   $('st1').classList.add('hide');
@@ -1603,10 +1627,10 @@ $('st2').addEventListener('submit', e => {
   if (!n) { $('spErr').textContent = L('nameErr'); $('spName').focus(); return; }
   S.name = n.slice(0, 40); S.named = true; saveLocal(); pushCur();
   $('spName').blur();
-  $('spGoalHi').textContent = L('goalHi', S.name);
+  $('spStartHi').textContent = L('goalHi', S.name);
   $('spGoal').value = S.goal ? String(S.goal) : '';
-  $('st2').classList.add('hide'); $('stGoal').classList.remove('hide');
-  setTimeout(() => $('spGoal').focus(), 50);
+  fillStart($('spStart'));
+  $('st2').classList.add('hide'); $('stStart').classList.remove('hide');
 });
 function parseMoney(v) { const n = parseFloat(String(v || '').replace(/[^\d.]/g, '')); return n > 0 ? Math.round(n * 100) / 100 : 0; }
 function finishIntro() {
@@ -1618,6 +1642,19 @@ function finishIntro() {
   setTimeout(() => { document.querySelector('.flyin').classList.add('flyout'); buzz(1.6); }, reduce ? 0 : 1400);
   setTimeout(() => closeSplash(startTour), reduce ? 1400 : 2700);
 }
+function fillStart(sel) { sel.innerHTML = Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${esc(ordinal(i + 1))}</option>`).join(''); sel.value = String(S.mstart || 1); }
+function setStart(n) {
+  S.mstart = Math.min(31, Math.max(1, +n || 1));
+  S.month = thisMonth(); S.seen = thisMonth();      // the current month may move; Berry's next visit is at the next start day
+  saveLocal(); pushCur(); render();
+}
+$('stStart').addEventListener('submit', e => {
+  e.preventDefault();
+  setStart($('spStart').value);
+  $('stStart').classList.add('hide'); $('stGoal').classList.remove('hide');
+  setTimeout(() => $('spGoal').focus(), 50);
+});
+$('mStart').onchange = () => { setStart($('mStart').value); toast(L('startSet', ordinal(S.mstart))); };
 $('stGoal').addEventListener('submit', e => {
   e.preventDefault();
   const g = parseMoney($('spGoal').value);
@@ -1667,7 +1704,7 @@ $('mImp').addEventListener('change', async e => {
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 
 function start(d) {
-  loadLocal(); runSubs(); applyLang(); devUI();
+  loadLocal(); S.month = thisMonth(); runSubs(); applyLang(); devUI();
   d = d || {};
   if (d.month) S.month = d.month;
   if (d.view === 'add') {
